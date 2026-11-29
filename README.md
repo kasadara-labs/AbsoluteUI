@@ -11,6 +11,14 @@ AbsoluteUI is an enterprise UI component library for web applications. It provid
 
 Full documentation, with guides, API reference, and live examples: [aui.kasadara.com/docs](https://aui.kasadara.com/docs/).
 
+## Install
+
+```sh
+npm install @absoluteui/components @absoluteui/core @absoluteui/theme
+```
+
+Then load the theme and component styles: see [Installation](https://aui.kasadara.com/docs/getting-started/installation/).
+
 ## Packages
 
 | Package | What it is |
@@ -38,4 +46,4 @@ npm test
 
 ## License
 
-Copyright (c) 2026 Kasadara Technology Solutions Pvt Ltd. Licensed under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE). AbsoluteUI is Kasadara's contribution to the open-source community; the source is at https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI. Bug reports and feature requests are welcome; external code contributions are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).
+Copyright (c) 2026 Kasadara Technology Solutions Pvt Ltd. Licensed under the [Apache License 2.0](LICENSE); see also [NOTICE](NOTICE). AbsoluteUI is Kasadara's contribution to the open-source community; the source is at https://github.com/kasadara-labs/AbsoluteUI. Bug reports and feature requests are welcome; external code contributions are not accepted. See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md).

@@ -19,7 +19,8 @@ const allowed = [
   /^metadata\/.+\.json$/,
 ];
 const required = ['package.json', 'LICENSE', 'NOTICE', 'SECURITY.md'];
-// Every package publishes to the private feed only, never to the public npm registry.
+// Every package publishes to the registry in release.config.json (the public npm registry since 0.13.1,
+// docs/decisions/public-source.md PS-5); scoped public packages need access "public".
 const { registry } = readJson(join(root, 'release.config.json'));
 const errors = [];
 
@@ -29,6 +30,7 @@ for (const name of packageNames) {
   if (pkg.license !== 'Apache-2.0') errors.push(`${pkg.name}: license field must be "Apache-2.0"`);
   if (!Array.isArray(pkg.files)) errors.push(`${pkg.name}: missing files allowlist`);
   if (pkg.publishConfig?.registry !== registry) errors.push(`${pkg.name}: publishConfig.registry must be ${registry}`);
+  if (pkg.private !== true && pkg.publishConfig?.access !== 'public') errors.push(`${pkg.name}: publishConfig.access must be "public"`);
   // SPEC section 2.1: zero third-party runtime dependencies.
   for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
     for (const dep of Object.keys(pkg[field] ?? {})) {

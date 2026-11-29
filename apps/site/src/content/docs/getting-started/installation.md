@@ -9,6 +9,8 @@ description: Install AbsoluteUI, load the theme and component styles, and start 
 npm install @absoluteui/components @absoluteui/core @absoluteui/theme
 ```
 
+The packages are on the public [npm registry](https://www.npmjs.com/org/absoluteui); the source is on [GitHub](https://github.com/kasadara-labs/AbsoluteUI).
+
 `@absoluteui/utilities`, `@absoluteui/icons`, and `@absoluteui/helpers` are installed as dependencies of the components and core. The packages are ES modules; any bundler that understands the `exports` field (Vite, esbuild, Rollup, webpack 5, Parcel) resolves them.
 
 The helper and service packages also work on their own, without any components, including in server code:

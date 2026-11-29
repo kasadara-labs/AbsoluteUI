@@ -12,7 +12,7 @@ AbsoluteUI is developed by Kasadara. This repository receives a snapshot of the 
 |---|---|
 | Report a bug | Open an issue with the **Bug report** form. Include the package and version, the browser, and the smallest steps that reproduce it. |
 | Ask for a feature | Open an issue with the **Feature request** form. Describe the problem you are solving, not only the solution. |
-| Report a security vulnerability | **Do not open an issue.** Use the **Report a vulnerability** button on the [Security tab](https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI/security) or email security@kasadara.com, as described in the [Security Policy](SECURITY.md). |
+| Report a security vulnerability | **Do not open an issue.** Use the **Report a vulnerability** button on the [Security tab](https://github.com/kasadara-labs/AbsoluteUI/security) or email security@kasadara.com, as described in the [Security Policy](SECURITY.md). |
 | Fix the documentation | Open an issue with the page link and the correction. |
 | Ask how to use a component | Read the [documentation](https://aui.kasadara.com/docs/) first; if it does not answer the question, open an issue. |
 

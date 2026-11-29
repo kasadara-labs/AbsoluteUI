@@ -1,12 +1,12 @@
 {
   "name": "@absoluteui/services",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "private": true,
   "description": "AbsoluteUI services: storage, HTTP, files, downloads, ZIP, clipboard, environment, crypto, and logging for the browser.",
   "type": "module",
   "license": "Apache-2.0",
   "publishConfig": {
-    "registry": "https://pkgs.dev.azure.com/kasadara/_packaging/AbsoluteUI/npm/registry/"
+    "registry": "https://registry.npmjs.org/"
   },
   "sideEffects": false,
   "files": [
@@ -79,6 +79,6 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@absoluteui/helpers": "0.13.0"
+    "@absoluteui/helpers": "0.13.1"
   }
 }

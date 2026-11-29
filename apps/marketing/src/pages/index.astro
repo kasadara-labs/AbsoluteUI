@@ -54,7 +54,7 @@ const flagship = [
 ] as const;
 
 const story = [
-  { id: 'install', num: '01 / Install', title: 'Add three packages', text: 'Core, theme, and the components you use. Each component is its own subpath import.', lang: 'sh', label: 'Terminal', image: '/media/components/data-table.jpg', code: `# npm, or Azure Artifacts with a scoped .npmrc\nnpm install @absoluteui/components @absoluteui/core @absoluteui/theme\n\n# Angular\nnpm install @absoluteui/angular` },
+  { id: 'install', num: '01 / Install', title: 'Add three packages', text: 'Core, theme, and the components you use. Each component is its own subpath import.', lang: 'sh', label: 'Terminal', image: '/media/components/data-table.jpg', code: `# From the public npm registry\nnpm install @absoluteui/components @absoluteui/core @absoluteui/theme\n\n# Angular\nnpm install @absoluteui/angular` },
   { id: 'configure', num: '02 / Configure', title: 'Locale, time zone, and your business calendar', text: 'Weekends and holidays apply to the Scheduler and Gantt, and to business-day arithmetic in the helpers.', lang: 'ts', label: 'main.ts', image: '/media/components/business-calendar.jpg', code: `import { configureAbsoluteUI } from '@absoluteui/core';\nimport { createBusinessCalendar, fixedHoliday } from '@absoluteui/helpers/business-calendar';\n\nconfigureAbsoluteUI({ common: { locale: 'en-IN', timezone: 'Asia/Kolkata' } });\n\nconst calendar = createBusinessCalendar({\n  holidays: [fixedHoliday('Gandhi Jayanti', 10, 2)],\n});` },
   { id: 'theme', num: '03 / Theme', title: 'Your brand, checked for contrast', text: 'Design tokens and component tokens; the Theme Designer derives every mode from a few seed colours.', lang: 'css', label: 'theme.css', image: '/media/designer/designer-colors.png', code: `/* Exported by the Theme Designer */\n[data-aui-theme="acme"] {\n  --aui-color-primary: #0f766e;\n  --aui-color-focus-ring: #0d9488;\n  --aui-radius-md: 0.5rem;\n}` },
   { id: 'ship', num: '04 / Ship', title: 'Under a strict security policy', text: 'No inline styles or scripts, Trusted Types enforced, HTML sanitized. Nothing to relax for AbsoluteUI.', lang: 'html', label: 'index.html', image: '/media/demos/peoplehub/dashboard.png', code: `<meta http-equiv="Content-Security-Policy"\n  content="default-src 'self'; script-src 'self'; style-src 'self';\n           require-trusted-types-for 'script'; trusted-types absoluteui">` },
@@ -312,6 +312,7 @@ const enterprise = [
         <div class="actions">
           <a class="btn btn-primary" href={GET_STARTED}>Get started</a>
           <a class="btn btn-secondary" href={legal.repository} rel="noopener">View on GitHub</a>
+          <a class="btn btn-secondary" href={legal.npm} rel="noopener">Packages on npm</a>
           <a class="btn btn-secondary" href="/license/">License overview</a>
         </div>
       </div>

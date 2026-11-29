@@ -48,6 +48,8 @@ if (!designer.includes(`(c) ${legal.copyrightYear} ${legal.company}.`)) errors.p
 // One website (docs/PLAN-ONE-SITE.md OS-11): the designer links the root legal pages by path.
 const paths = pagePaths(legal);
 for (const key of ['license', 'privacy', 'terms', 'security', 'notices']) if (!designer.includes(`href="${paths[key]}"`)) errors.push(`apps/theme-designer/index.html: footer has no link to ${paths[key]}`);
+// The GitHub and npm logo links in the designer header (public-source.md PS-5) name the legal.json URLs.
+for (const key of ['repository', 'npm']) if (!designer.includes(`href="${legal[key]}"`)) errors.push(`apps/theme-designer/index.html: header has no link to ${legal[key]}`);
 
 // Third-party notices resolve to installed packages with license texts.
 const listed = notices(legal);

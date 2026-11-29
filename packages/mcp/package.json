@@ -1,17 +1,18 @@
 {
   "name": "@absoluteui/mcp",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "AbsoluteUI MCP server: local, read-only, version-matched AbsoluteUI knowledge and checks for AI coding assistants over stdio.",
   "type": "module",
   "license": "Apache-2.0",
   "homepage": "https://aui.kasadara.com/docs/guides/ai-assistants/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI.git",
+    "url": "git+https://github.com/kasadara-labs/AbsoluteUI.git",
     "directory": "packages/mcp"
   },
   "publishConfig": {
-    "registry": "https://pkgs.dev.azure.com/kasadara/_packaging/AbsoluteUI/npm/registry/"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "engines": {
     "node": "^22.22.3 || >=24.15.0"

@@ -1,17 +1,18 @@
 {
   "name": "@absoluteui/components",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "AbsoluteUI components.",
   "type": "module",
   "license": "Apache-2.0",
   "homepage": "https://aui.kasadara.com/docs/components/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI.git",
+    "url": "git+https://github.com/kasadara-labs/AbsoluteUI.git",
     "directory": "packages/components"
   },
   "publishConfig": {
-    "registry": "https://pkgs.dev.azure.com/kasadara/_packaging/AbsoluteUI/npm/registry/"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "sideEffects": [
     "**/*.css"
@@ -700,10 +701,10 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@absoluteui/core": "0.13.0",
-    "@absoluteui/helpers": "0.13.0",
-    "@absoluteui/icons": "0.13.0",
-    "@absoluteui/theme": "0.13.0",
-    "@absoluteui/utilities": "0.13.0"
+    "@absoluteui/core": "0.13.1",
+    "@absoluteui/helpers": "0.13.1",
+    "@absoluteui/icons": "0.13.1",
+    "@absoluteui/theme": "0.13.1",
+    "@absoluteui/utilities": "0.13.1"
   }
 }

@@ -195,14 +195,10 @@ a.gallery-card { color: inherit; text-decoration: none; }
 
 /* ---------- Install tabs ---------- */
 .install { width: 100%; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); overflow: hidden; box-shadow: 0 4px 16px rgb(16 29 56 / 0.02); }
-.install-tabs { display: flex; border-bottom: 1px solid var(--line); }
-.install-tabs [role='tab'] { border: 0; border-bottom: 2px solid transparent; background: none; padding: 10px 15px; font: 600 0.8125rem var(--font-sans); color: var(--text-2); cursor: pointer; }
-.install-tabs [role='tab'][aria-selected='true'] { color: var(--text); border-bottom-color: var(--blue); }
 .install-body { display: grid; gap: 0.6rem; padding: 0.85rem 1rem; }
 .cmd { display: flex; align-items: center; gap: 0.6rem; min-width: 0; font: 0.8125rem/1.5 var(--font-mono); overflow-wrap: anywhere; }
 .cmd-prompt { color: var(--text-3); user-select: none; }
 .copy { flex-shrink: 0; margin-left: auto; padding: 0.25rem 0.6rem; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--text-2); font: 600 0.75rem var(--font-sans); cursor: pointer; }
-.install-file { padding: 0.6rem 0.75rem; border-radius: 8px; background: var(--surface-2); color: var(--text-2); font: 0.75rem/1.6 var(--font-mono); white-space: pre; overflow-x: auto; }
 .install-note { font-size: 0.75rem; color: var(--text-2); }
 
 /* ---------- Code and result panel ---------- */

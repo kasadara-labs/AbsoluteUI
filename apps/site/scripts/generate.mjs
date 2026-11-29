@@ -177,7 +177,7 @@ write(join(generatedDir, 'stats.json'), `${JSON.stringify({ components: names.le
 // security.txt live once at the site root, so the footer links them by path and the docs no longer
 // write their own security.txt (a copy left by an older build is removed).
 const legal = loadLegal();
-write(join(generatedDir, 'legal.json'), `${JSON.stringify({ company: legal.company, copyrightYear: legal.copyrightYear, repository: legal.repository, pages: pagePaths(legal) }, null, 2)}\n`);
+write(join(generatedDir, 'legal.json'), `${JSON.stringify({ company: legal.company, copyrightYear: legal.copyrightYear, repository: legal.repository, npm: legal.npm, pages: pagePaths(legal) }, null, 2)}\n`);
 rmSync(join(siteDir, 'public', '.well-known'), { recursive: true, force: true });
 
 console.log(`generate: ${names.length} components, ${addons.length} add-ons, ${count} live examples, ${PACKAGES.length} API pages, ${modulePages} module pages${angularEnabled ? ', Angular pages' : ''} (${Date.now() - started} ms)`);

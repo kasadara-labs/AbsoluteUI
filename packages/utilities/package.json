@@ -1,17 +1,18 @@
 {
   "name": "@absoluteui/utilities",
-  "version": "0.13.0",
+  "version": "0.13.1",
   "description": "AbsoluteUI utilities: DOM, focus, keyboard, positioning, overlay, and accessibility engines.",
   "type": "module",
   "license": "Apache-2.0",
   "homepage": "https://aui.kasadara.com/docs/api/utilities/",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI.git",
+    "url": "git+https://github.com/kasadara-labs/AbsoluteUI.git",
     "directory": "packages/utilities"
   },
   "publishConfig": {
-    "registry": "https://pkgs.dev.azure.com/kasadara/_packaging/AbsoluteUI/npm/registry/"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "sideEffects": [
     "**/*.css"
@@ -31,6 +32,6 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@absoluteui/core": "0.13.0"
+    "@absoluteui/core": "0.13.1"
   }
 }

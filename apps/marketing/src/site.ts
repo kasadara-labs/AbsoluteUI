@@ -33,9 +33,6 @@ export const NAV: readonly NavItem[] = [
 
 export const GET_STARTED = docs('/docs/getting-started/installation/');
 export const ANGULAR_DOCS = docs('/docs/angular/');
-/** MR-7: false while the packages are not on the public npm registry. */
-export const npmPublic: boolean = links.npmPublic;
-export const AZURE_REGISTRY = 'https://pkgs.dev.azure.com/kasadara/_packaging/AbsoluteUI/npm/registry/';
 
 export const DOCS_GUIDES: readonly { title: string; path: string; summary: string }[] = [
   { title: 'Installation', path: '/docs/getting-started/installation/', summary: 'Install the packages and import styles.' },

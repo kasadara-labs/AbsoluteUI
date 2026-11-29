@@ -27,7 +27,7 @@ The current release line is `0.13`. Until `1.0`, security fixes ship as patch re
 
 Report privately through either channel:
 
-- **GitHub (preferred):** open a private vulnerability report at https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI/security/advisories/new (the **Report a vulnerability** button on the repository's **Security** tab). Only you and the AbsoluteUI maintainers can see it, and we can work on the fix and the advisory with you there.
+- **GitHub (preferred):** open a private vulnerability report at https://github.com/kasadara-labs/AbsoluteUI/security/advisories/new (the **Report a vulnerability** button on the repository's **Security** tab). Only you and the AbsoluteUI maintainers can see it, and we can work on the fix and the advisory with you there.
 - **Email:** security@kasadara.com
 
 The email contact is also published in `/.well-known/security.txt` on each AbsoluteUI website.
@@ -64,7 +64,7 @@ Targets are objectives, not guarantees. See Section 7 (Disclaimer of Warranty) o
 
 ## Security Advisories
 
-Advisories are published as GitHub security advisories at https://github.com/Kasadara-Technology-Solutions-Pvt-Ltd/AbsoluteUI/security/advisories and at https://aui.kasadara.com/advisory/. They include:
+Advisories are published as GitHub security advisories at https://github.com/kasadara-labs/AbsoluteUI/security/advisories and at https://aui.kasadara.com/advisory/. They include:
 
 - affected packages and versions;
 - fixed versions;

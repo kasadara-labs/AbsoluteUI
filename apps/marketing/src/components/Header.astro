@@ -1,4 +1,5 @@
 ---
+import BrandLinks from './BrandLinks.astro';
 import Icon from './Icon.astro';
 import { GET_STARTED, NAV, stats } from '../site';
 
@@ -33,6 +34,7 @@ const current = (href: string): 'page' | undefined => (!href.startsWith('http') 
         <span>Search</span>
         <kbd>Ctrl K</kbd>
       </button>
+      <BrandLinks class="icon-btn" />
       <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Dark theme">
         <Icon name="moon" class="icon-moon" />
         <Icon name="sun" class="icon-sun" />
