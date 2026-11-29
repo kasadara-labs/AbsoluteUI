@@ -1,6 +1,6 @@
 {
   "name": "@absoluteui/helpers",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "AbsoluteUI helpers: pure, zero-dependency functions and data structures (collections, dates, business calendar, strings, numbers, JSON, LINQ, validation).",
   "type": "module",
   "license": "Apache-2.0",

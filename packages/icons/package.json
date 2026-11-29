@@ -1,6 +1,6 @@
 {
   "name": "@absoluteui/icons",
-  "version": "0.13.1",
+  "version": "0.13.2",
   "description": "AbsoluteUI icons: icon provider contract, registry, and built-in icon set.",
   "type": "module",
   "license": "Apache-2.0",
@@ -41,6 +41,6 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@absoluteui/core": "0.13.1"
+    "@absoluteui/core": "0.13.2"
   }
 }
