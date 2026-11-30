@@ -6,7 +6,7 @@
  * alt text (or `decorative: true`); URLs are limited to https:, blob:, raster data:image, and
  * the document's own origin. Transforms are custom properties set through the CSSOM.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, runtimeError, validators, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, runtimeError, validators, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { chevronLeftIcon } from '@absoluteui/icons/set/chevron-left';
 import { chevronRightIcon } from '@absoluteui/icons/set/chevron-right';
@@ -279,6 +279,7 @@ export class ImageViewer {
 
   /** Render into `host` (inline: children are replaced; lightbox: a dialog is appended to the body). */
   static create(host: HTMLElement, options: ImageViewerOptions): ImageViewer {
+    assertFactoryArguments('ImageViewer', 'host', host, options, true);
     return new ImageViewer(host, options);
   }
 

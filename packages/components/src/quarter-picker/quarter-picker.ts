@@ -15,6 +15,7 @@ import {
   plainYearQuarterToString,
   registerMessages,
   type PlainYearQuarter,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { PeriodPicker, patternLayout, periodConfigSchema, type PeriodKind, type PeriodPickerConfig, type PeriodPickerOptions } from '../internal/period-picker.js';
 
@@ -84,6 +85,7 @@ const QUARTER_KIND: PeriodKind<PlainYearQuarter, QuarterPickerOptions> = {
 export class QuarterPicker extends PeriodPicker<PlainYearQuarter, QuarterPickerOptions> {
   /** Render a quarter picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: QuarterPickerOptions): QuarterPicker {
+    assertFactoryArguments('QuarterPicker', 'host', host, options, true);
     return new QuarterPicker(host, options);
   }
 

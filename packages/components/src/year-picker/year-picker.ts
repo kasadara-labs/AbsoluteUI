@@ -4,7 +4,7 @@
  * (paged by decade). The current year is computed in the configured timezone
  * (UTC by default), never the host zone.
  */
-import { defineComponentConfig, formatPlainDate, getMessage, plainDate, registerMessages } from '@absoluteui/core';
+import { defineComponentConfig, formatPlainDate, getMessage, plainDate, registerMessages, assertFactoryArguments } from '@absoluteui/core';
 import { PeriodPicker, periodConfigSchema, type PeriodKind, type PeriodPickerConfig, type PeriodPickerOptions } from '../internal/period-picker.js';
 
 export type YearPickerConfig = PeriodPickerConfig;
@@ -68,6 +68,7 @@ const YEAR_KIND: PeriodKind<number, YearPickerOptions> = {
 export class YearPicker extends PeriodPicker<number, YearPickerOptions> {
   /** Render a year picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: YearPickerOptions): YearPicker {
+    assertFactoryArguments('YearPicker', 'host', host, options, true);
     return new YearPicker(host, options);
   }
 

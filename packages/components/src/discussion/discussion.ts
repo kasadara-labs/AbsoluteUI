@@ -32,6 +32,7 @@ import {
   toPlainDateTime,
   validators,
   type Instant,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { daysBetween, formatRelative } from '@absoluteui/helpers/date';
 import type { IconRef } from '@absoluteui/icons';
@@ -376,6 +377,7 @@ export class Discussion {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: DiscussionOptions): Discussion {
+    assertFactoryArguments('Discussion', 'host', host, options, true);
     return new Discussion(host, options);
   }
 

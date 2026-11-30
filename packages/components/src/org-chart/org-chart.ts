@@ -24,6 +24,7 @@ import {
   validators,
   type Direction,
   releaseNode,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, createTypeahead, isPrintableKey, matchesHotkey, observeResize, trackPointerDrag, type PointerDrag } from '@absoluteui/utilities';
@@ -291,6 +292,7 @@ export class OrgChart {
   #panStart: { x: number; y: number } | null = null;
 
   static create(host: HTMLElement, options: OrgChartOptions): OrgChart {
+    assertFactoryArguments('OrgChart', 'host', host, options, true);
     return new OrgChart(host, options);
   }
 

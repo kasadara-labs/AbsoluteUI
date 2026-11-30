@@ -5,7 +5,7 @@
  * ValidityState), and Form integration. The control element stays the
  * consumer's; only its ARIA wiring and the surrounding chrome are managed.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
 import { checkStep, resolveValidity, runValidator, type FieldValidity, type Outcome } from '../internal/validation.js';
@@ -109,6 +109,7 @@ export class FormField implements FormControl {
   readonly #ownDescribedBy: readonly string[];
 
   static create(host: HTMLElement, options: FormFieldOptions): FormField {
+    assertFactoryArguments('FormField', 'host', host, options, true);
     return new FormField(host, options);
   }
 

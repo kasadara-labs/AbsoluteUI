@@ -19,6 +19,7 @@ import {
   validators,
   type Disposer,
   type PlainDate,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { autoPosition, openPopover, type PopoverHandle } from '@absoluteui/utilities';
@@ -115,6 +116,7 @@ export class DatePicker implements FormControl {
 
   /** Render a date picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: DatePickerOptions): DatePicker {
+    assertFactoryArguments('DatePicker', 'host', host, options, true);
     return new DatePicker(host, options);
   }
 

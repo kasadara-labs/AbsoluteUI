@@ -5,7 +5,7 @@
  * with its content, natively through `field-sizing: content` where supported,
  * otherwise through a CSP-safe CSSOM fallback bounded by `maxRows`.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, createId, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, createId, validators, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 import { counterText, FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -91,6 +91,7 @@ export class Textarea implements FormControl {
 
   /** Render a textarea into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: TextareaOptions): Textarea {
+    assertFactoryArguments('Textarea', 'host', host, options, true);
     return new Textarea(host, options);
   }
 

@@ -5,7 +5,7 @@
  * ("10 to 20: 14 values"). The binning is exported as `computeBins` for reuse
  * (tables, tests). Tooltips, summary, and a data table follow the shared model.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawBaseline, drawValueAxis, fontSize, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase } from '../internal/chart/base.js';
 import { assertValueAxis, drawLinearXAxis, lowerBound, plotRect, plotVertical, valueAxisWidth, valueTicks, type ValueAxisInput } from '../internal/chart/cartesian.js';
@@ -163,6 +163,7 @@ export class Histogram extends FrameChart<HistogramOptions, Model> {
 
   /** Render a histogram into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: HistogramOptions): Histogram {
+    assertFactoryArguments('Histogram', 'host', host, options, true);
     return new Histogram(host, options);
   }
 

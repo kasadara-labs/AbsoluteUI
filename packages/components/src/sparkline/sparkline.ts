@@ -6,7 +6,7 @@
  * through the SVG viewBox, so creating one needs no layout reads. Missing values
  * are gaps. Deliberately independent of the chart frame so it stays small.
  */
-import { configurationError, defineComponentConfig, formatNumber, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, formatNumber, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { assertTheme, ChartStyler, resolveCorners, type ChartTheme } from '../internal/chart/style.js';
 import { fmt, roundedBox, sideRadii, svgElement, valueEnd } from '../internal/chart/svg.js';
 
@@ -91,6 +91,7 @@ export class Sparkline {
 
   /** Render a sparkline into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: SparklineOptions): Sparkline {
+    assertFactoryArguments('Sparkline', 'host', host, options, true);
     return new Sparkline(host, options);
   }
 

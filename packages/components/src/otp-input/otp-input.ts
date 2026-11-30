@@ -10,7 +10,7 @@
  * while typing fast. The cells are aria-hidden presentation above the input and
  * let pointer events through to it.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
 import { VALID, type FieldValidity } from '../internal/validation.js';
@@ -106,6 +106,7 @@ export class OtpInput implements FormControl {
 
   /** Render an OTP input into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: OtpInputOptions): OtpInput {
+    assertFactoryArguments('OtpInput', 'host', host, options, true);
     return new OtpInput(host, options);
   }
 

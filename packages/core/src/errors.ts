@@ -39,6 +39,12 @@ export class AbsoluteUIError extends Error {
     this.category = category;
     this.code = code;
     this.details = Object.freeze({ ...details });
+    // `readonly` is also enforced at runtime (GitHub issue #18): handlers can trust name, category, and code.
+    // Match errors by `code` (or `instanceof AbsoluteUIError` / name 'AbsoluteUIError'), never by the
+    // constructor name, which minification changes.
+    for (const key of ['name', 'category', 'code', 'details'] as const) {
+      Object.defineProperty(this, key, { value: this[key], writable: false, enumerable: true, configurable: false });
+    }
   }
 }
 
@@ -51,6 +57,21 @@ function formatMessage(code: string, summary: string, details: ErrorDetails): st
     if (details.remediation !== undefined) parts.push(`Fix: ${details.remediation}`);
   }
   return parts.join(' ');
+}
+
+/**
+ * @internal Used by the component factories. Checks the arguments of a factory such as `TextInput.create(host, options)` (GitHub issue #16),
+ * so `null`, `undefined`, or a non-element host throw a classifiable AbsoluteUIError instead of a native
+ * TypeError. Elements from other documents and frames pass (checked by node type, not `instanceof`).
+ */
+export function assertFactoryArguments(component: string, hostName: string, host: unknown, options: unknown, optionsRequired: boolean): void {
+  if (typeof host !== 'object' || host === null || (host as { nodeType?: unknown }).nodeType !== 1) {
+    throw configurationError('ARG_INVALID_HOST', 'Invalid factory argument.', { component, property: hostName, expected: 'an Element' });
+  }
+  if (options === undefined && !optionsRequired) return;
+  if (typeof options !== 'object' || options === null || Array.isArray(options)) {
+    throw configurationError('ARG_INVALID_OPTIONS', 'Invalid factory argument.', { component, property: 'options', expected: optionsRequired ? 'an options object' : 'an options object or undefined' });
+  }
 }
 
 export function configurationError(code: string, summary: string, details?: ErrorDetails): AbsoluteUIError {

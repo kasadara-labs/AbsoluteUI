@@ -24,6 +24,11 @@ export interface ThemeDefinition {
   readonly name: string;
   readonly mode: ThemeMode;
   readonly seeds: TokenMap;
+  /**
+   * The complete token map: every name in `requiredTokenNames` (a partial map is a THEME_INVALID error),
+   * plus optional and component tokens. Start from a built-in theme (`{ ...absoluteDefault.tokens, ...overrides }`)
+   * or derive a family from seeds with `deriveFamily` and `familyToThemes` from `@absoluteui/theme/designer`.
+   */
   readonly tokens: TokenMap;
   readonly contrastPairs: readonly ContrastPair[];
 }

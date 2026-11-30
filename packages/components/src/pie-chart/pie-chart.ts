@@ -8,7 +8,7 @@
  * (WCAG 1.4.1). Negative and missing values cannot be drawn as slices: they are
  * excluded from the pie and listed in the summary and the data table. No animation.
  */
-import { defineComponentConfig, DisposableGroup, emit, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, DisposableGroup, emit, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { fontSize, textWidth } from '../internal/chart/axis.js';
 import { ChartFrame, type FrameMark, type HoverResult, type LegendItem, type TableData, type TooltipContent } from '../internal/chart/frame.js';
 import {
@@ -111,6 +111,7 @@ export class PieChart {
 
   /** Render a pie or donut chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: PieChartOptions): PieChart {
+    assertFactoryArguments('PieChart', 'host', host, options, true);
     return new PieChart(host, options);
   }
 

@@ -9,7 +9,7 @@
  * time. Hover cards are supplementary: never put essential information or actions only
  * in a hover card.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { addAriaReference, autoPosition, focusElement, openPopover, removeAriaReference, shouldAnimate, type Placement, type PopoverHandle } from '@absoluteui/utilities';
 
 const PLACEMENTS = [
@@ -83,6 +83,7 @@ export class HoverCard {
   readonly #group = new DisposableGroup();
 
   static create(trigger: HTMLElement, options: HoverCardOptions): HoverCard {
+    assertFactoryArguments('HoverCard', 'trigger', trigger, options, true);
     return new HoverCard(trigger, options);
   }
 

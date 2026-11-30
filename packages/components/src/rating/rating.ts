@@ -8,7 +8,7 @@
  * listings. A Form control: validates, serializes, resets with Form; native forms
  * receive a hidden input.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { isVectorIcon, renderIcon, resolveIcon, type IconRef } from '@absoluteui/icons';
 import { starIcon } from '@absoluteui/icons/set/star';
 import { announce } from '@absoluteui/utilities';
@@ -113,6 +113,7 @@ export class Rating implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: RatingOptions): Rating {
+    assertFactoryArguments('Rating', 'host', host, options, true);
     return new Rating(host, options);
   }
 

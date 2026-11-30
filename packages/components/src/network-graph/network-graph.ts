@@ -9,7 +9,7 @@
  * through all nodes in data order (isolated ones too); the focused or hovered node's
  * neighbors and edges are highlighted. The data table is an adjacency list.
  */
-import { defineComponentConfig, emit, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, emit, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { announce, shouldAnimate, trackPointerDrag } from '@absoluteui/utilities';
 import { fontSize, truncateText, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase, type ChartSeriesToggleDetail } from '../internal/chart/base.js';
@@ -200,6 +200,7 @@ export class NetworkGraph extends FrameChart<NetworkGraphOptions, Model> {
 
   /** Render a network graph into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: NetworkGraphOptions): NetworkGraph {
+    assertFactoryArguments('NetworkGraph', 'host', host, options, true);
     return new NetworkGraph(host, options);
   }
 

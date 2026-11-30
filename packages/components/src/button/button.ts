@@ -4,9 +4,14 @@
  * semantics stay native (section 13.3). The CSS classes also work without JavaScript:
  * <button class="aui-button aui-button--primary">.
  */
-import { configurationError, defineComponentConfig, emit, getMessage, registerMessages, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, emit, getDiagnosticsMode, getMessage, registerMessages, validators, DisposableGroup } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { applyVisuallyHidden } from '@absoluteui/utilities';
+
+/** A usable accessible name: whitespace-only text names nothing (GitHub issue #7). */
+function named(value: string | null | undefined): value is string {
+  return typeof value === 'string' && value.trim() !== '';
+}
 
 export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
@@ -119,6 +124,24 @@ export class Button<E extends ButtonHost = HTMLButtonElement> {
     this.#group.add(buttonConfig.subscribe(() => {
       this.#render();
     }));
+    // A button with no name at all (no text, label, aria-label, aria-labelledby, or title) is reported in
+    // development diagnostics (GitHub issue #15). Checked after the current task's synchronous code, so
+    // content added right after create() or enhance() counts; never thrown, so working pages do not break.
+    if (getDiagnosticsMode() === 'development') {
+      queueMicrotask(() => {
+        if (this.element.isConnected && !this.#hasName()) {
+          (globalThis as { reportError?: (e: unknown) => void }).reportError?.(
+            configurationError('BUTTON_NAME', 'Button has no accessible name.', { component: 'button', property: 'button.label', expected: 'text content, label, aria-label, aria-labelledby, or title', remediation: 'Give the button visible text, or pass `label` for an icon-only button.' }),
+          );
+        }
+      });
+    }
+  }
+
+  #hasName(): boolean {
+    const el = this.element;
+    const text = Array.from(el.childNodes).some((n) => n !== this.#statusEl && named(n.textContent));
+    return text || named(this.#options.label) || named(el.getAttribute('aria-label')) || named(el.getAttribute('aria-labelledby')) || named(el.getAttribute('title'));
   }
 
   get options(): Readonly<ButtonOptions> {
@@ -182,7 +205,7 @@ export class Button<E extends ButtonHost = HTMLButtonElement> {
       Array.from(el.children).some((c) => c !== this.#iconEl && c !== this.#statusEl && c.textContent.trim() !== '');
     const iconOnly = !hasText && (this.#options.icon ?? null) !== null;
 
-    if (iconOnly && !this.#options.label && !el.getAttribute('aria-label') && !el.getAttribute('aria-labelledby')) {
+    if (iconOnly && !named(this.#options.label) && !named(el.getAttribute('aria-label')) && !named(el.getAttribute('aria-labelledby'))) {
       throw configurationError('BUTTON_ICON_ONLY_LABEL', 'Icon-only buttons require an accessible name.', {
         component: 'button',
         property: 'button.label',
@@ -208,7 +231,7 @@ export class Button<E extends ButtonHost = HTMLButtonElement> {
     el.classList.toggle('aui-button--icon-only', iconOnly);
     el.classList.toggle('aui-button--full-width', this.#options.fullWidth ?? false);
     const loading = this.#options.loading ?? false;
-    const label = this.#options.label;
+    const label = named(this.#options.label) ? this.#options.label : undefined;
     if (label) el.setAttribute('aria-label', loading ? `${label}, ${getMessage('button', 'loading')}` : label);
     const disabled = this.#options.disabled;
     if (el instanceof HTMLButtonElement) {

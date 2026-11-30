@@ -18,6 +18,7 @@ import {
   validators,
   type Direction,
   type Disposer,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { observeMediaQuery } from '@absoluteui/utilities';
@@ -163,6 +164,7 @@ export class Sidebar {
 
   /** Render a sidebar into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: SidebarOptions): Sidebar {
+    assertFactoryArguments('Sidebar', 'host', host, options, true);
     return new Sidebar(host, options);
   }
 

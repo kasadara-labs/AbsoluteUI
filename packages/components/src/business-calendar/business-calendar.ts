@@ -33,6 +33,7 @@ import {
   type PlainDate,
   type PlainYearMonth,
   plainYearMonth,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
@@ -170,6 +171,7 @@ export class BusinessCalendar {
   readonly #dates = new WeakMap<HTMLTableCellElement, PlainDate>();
 
   static create(host: HTMLElement, options: BusinessCalendarOptions): BusinessCalendar {
+    assertFactoryArguments('BusinessCalendar', 'host', host, options, true);
     return new BusinessCalendar(host, options);
   }
 

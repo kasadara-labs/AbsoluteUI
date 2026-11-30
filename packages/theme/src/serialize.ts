@@ -46,7 +46,7 @@ export function validateTheme(input: unknown): ThemeDefinition {
   const seeds = tokenMap(input.seeds ?? {}, 'theme.seeds');
   const tokens = tokenMap(input.tokens, 'theme.tokens');
   for (const required of requiredTokenNames) {
-    if (!(required in tokens)) fail(`theme.tokens.${required}`, 'required token (theme completeness, SPEC section 9.2)');
+    if (!(required in tokens)) fail(`theme.tokens.${required}`, `required token: tokens must be complete (${String(requiredTokenNames.length)} required names, SPEC section 9.2); start from a built-in theme, for example { ...absoluteDefault.tokens, ...overrides }, or derive one with deriveFamily from @absoluteui/theme/designer`);
   }
   for (const key of Object.keys(tokens)) {
     if (!requiredTokenNames.includes(key) && !componentTokenNames.includes(key) && !optionalTokenNames.includes(key)) fail(`theme.tokens.${key}`, 'known token name, component token (SPEC section 10.2), or optional token');

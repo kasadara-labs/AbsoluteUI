@@ -5,7 +5,7 @@
  * AbsoluteUI buttons (or links). With `live`, the empty state is a polite status, so a
  * search that matches nothing is announced.
  */
-import { configurationError, defineComponentConfig, emit, releaseNode, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, emit, releaseNode, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { Button } from '../button/button.js';
 import { isSafeHref } from '../internal/href.js';
@@ -73,6 +73,7 @@ export class EmptyState {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: EmptyStateOptions): EmptyState {
+    assertFactoryArguments('EmptyState', 'host', host, options, true);
     return new EmptyState(host, options);
   }
 

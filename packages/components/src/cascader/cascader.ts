@@ -10,7 +10,7 @@
  * multiple selection; the trigger shows the selected path. A Form control: native forms
  * receive one hidden input per selected path, carrying its leaf value.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, applyVisuallyHidden, autoPosition, createTypeahead, getNextIndex, isPrintableKey, openPopover, type PopoverHandle, type Typeahead } from '@absoluteui/utilities';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -184,6 +184,7 @@ export class Cascader implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: CascaderOptions): Cascader {
+    assertFactoryArguments('Cascader', 'host', host, options, true);
     return new Cascader(host, options);
   }
 

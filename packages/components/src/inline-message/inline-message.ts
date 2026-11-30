@@ -4,7 +4,7 @@
  * conveyed by an icon and a visually hidden, localized prefix, never by color
  * alone. Static by default; opt in to a live role for status that changes.
  */
-import { configurationError, defineComponentConfig, getMessage, registerMessages, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, getMessage, registerMessages, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { applyVisuallyHidden } from '@absoluteui/utilities';
 
@@ -65,6 +65,7 @@ export class InlineMessage {
 
   /** Render into `host` (the host's children are replaced). A `<span>` or `<div>` host works. */
   static create(host: HTMLElement, options: InlineMessageOptions): InlineMessage {
+    assertFactoryArguments('InlineMessage', 'host', host, options, true);
     return new InlineMessage(host, options);
   }
 

@@ -5,7 +5,7 @@
  * as symbols (with their names for assistive technology); elsewhere `Mod` is Ctrl
  * and keys are joined by "+". Static text, never interactive.
  */
-import { configurationError, defineComponentConfig, getMessage, registerMessages, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, getMessage, registerMessages, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { applyVisuallyHidden } from '@absoluteui/utilities';
 import { subscribeWhileHosted } from '../internal/weak.js';
 
@@ -99,6 +99,7 @@ export class Kbd {
 
   /** Render into `host` (the host's children are replaced). A `<span>` host keeps it inline with text. */
   static create(host: HTMLElement, options: KbdOptions): Kbd {
+    assertFactoryArguments('Kbd', 'host', host, options, true);
     return new Kbd(host, options);
   }
 

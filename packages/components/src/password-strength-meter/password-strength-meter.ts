@@ -10,7 +10,7 @@
  * AbsoluteUI is not an authentication or security provider. The meter never
  * stores, logs, or emits the password.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 import { setText } from '../internal/field.js';
@@ -193,6 +193,7 @@ export class PasswordStrengthMeter {
 
   /** Render a strength meter into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: PasswordStrengthMeterOptions = {}): PasswordStrengthMeter {
+    assertFactoryArguments('PasswordStrengthMeter', 'host', host, options, true);
     return new PasswordStrengthMeter(host, options);
   }
 

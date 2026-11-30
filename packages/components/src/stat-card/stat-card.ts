@@ -6,7 +6,7 @@
  * optional trend Sparkline, and supporting text. A `role="group"` named by its
  * label; not interactive unless `href` makes the whole card a link.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { Sparkline, type SparklineColor } from '../sparkline/sparkline.js';
 import { isSafeHref } from '../internal/href.js';
@@ -91,6 +91,7 @@ export class StatCard {
 
   /** Render a stat card into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: StatCardOptions): StatCard {
+    assertFactoryArguments('StatCard', 'host', host, options, true);
     return new StatCard(host, options);
   }
 

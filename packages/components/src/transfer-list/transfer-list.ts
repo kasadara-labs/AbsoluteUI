@@ -9,7 +9,7 @@
  * of 10,000 items stay fast. A Form control: it validates, serializes, and resets with
  * Form, and native forms receive one hidden input per selected value.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, createTypeahead, getNextIndex, isPrintableKey, type Typeahead } from '@absoluteui/utilities';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -155,6 +155,7 @@ export class TransferList implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: TransferListOptions): TransferList {
+    assertFactoryArguments('TransferList', 'host', host, options, true);
     return new TransferList(host, options);
   }
 

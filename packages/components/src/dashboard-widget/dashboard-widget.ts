@@ -8,7 +8,7 @@
  * page scroll locked, Escape restores). Remove emits a cancelable event: the
  * application removes the widget (or its grid item).
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { createFocusTrap, lockScroll, registerOverlayLayer, type FocusTrap } from '@absoluteui/utilities';
 
@@ -111,6 +111,7 @@ export class DashboardWidget {
 
   /** Enhance `host`: the header is inserted as its first child. */
   static create(host: HTMLElement, options: DashboardWidgetOptions): DashboardWidget {
+    assertFactoryArguments('DashboardWidget', 'host', host, options, true);
     return new DashboardWidget(host, options);
   }
 

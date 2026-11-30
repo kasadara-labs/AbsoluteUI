@@ -7,7 +7,7 @@
  * The windowing math lives in `internal/windowing.ts`, shared with the components built on
  * this list.
  */
-import { configurationError, createId, defineComponentConfig, emit, formatNumber, getMessage, registerMessages, releaseNode, validators, DisposableGroup, type Density, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, emit, formatNumber, getMessage, registerMessages, releaseNode, validators, DisposableGroup, type Density, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { createTypeahead, getNextIndex, isPrintableKey, observeResize } from '@absoluteui/utilities';
 import { Windowing, type WindowRange } from '../internal/windowing.js';
 
@@ -131,6 +131,7 @@ export class VirtualList<Item = unknown> {
 
   /** Render into `host` (the host's children are replaced). */
   static create<Item>(host: HTMLElement, options: VirtualListOptions<Item>): VirtualList<Item> {
+    assertFactoryArguments('VirtualList', 'host', host, options, true);
     return new VirtualList(host, options);
   }
 

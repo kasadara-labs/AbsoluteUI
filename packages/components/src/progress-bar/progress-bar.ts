@@ -5,7 +5,7 @@
  * accompanies non-default tones). The fill width is written through a CSS custom
  * property with the CSSOM (CSP-safe).
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, formatNumber, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, formatNumber, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 
@@ -88,6 +88,7 @@ export class ProgressBar {
 
   /** Render a progress bar into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: ProgressBarOptions): ProgressBar {
+    assertFactoryArguments('ProgressBar', 'host', host, options, true);
     return new ProgressBar(host, options);
   }
 

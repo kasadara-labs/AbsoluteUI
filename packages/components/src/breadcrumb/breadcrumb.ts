@@ -5,7 +5,7 @@
  * http(s) and relative URLs are rendered (section 14.5); `aui-navigate` is cancelable
  * so single-page-application routers can take over navigation.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, type Direction, type Guard } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, type Direction, type Guard, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { isSafeHref } from '../internal/href.js';
 
@@ -75,6 +75,7 @@ export class Breadcrumb {
 
   /** Render a breadcrumb trail into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: BreadcrumbOptions): Breadcrumb {
+    assertFactoryArguments('Breadcrumb', 'host', host, options, true);
     return new Breadcrumb(host, options);
   }
 

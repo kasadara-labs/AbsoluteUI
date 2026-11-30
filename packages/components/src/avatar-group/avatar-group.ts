@@ -4,7 +4,7 @@
  * named by its person, and the overflow chip is announced as "N more". Size and
  * shape follow Avatar's configuration unless set here.
  */
-import { configurationError, defineComponentConfig, formatNumber, getMessage, registerMessages, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, formatNumber, getMessage, registerMessages, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { Avatar, avatarConfig, type AvatarShape, type AvatarSize, type AvatarStatus } from '../avatar/avatar.js';
 import { subscribeWhileHosted } from '../internal/weak.js';
@@ -58,6 +58,7 @@ export class AvatarGroup {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: AvatarGroupOptions): AvatarGroup {
+    assertFactoryArguments('AvatarGroup', 'host', host, options, true);
     return new AvatarGroup(host, options);
   }
 

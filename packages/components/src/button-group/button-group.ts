@@ -4,7 +4,7 @@
  * moves through every button. This is not a toolbar (no arrow-key roving
  * focus); a Toolbar component is planned for that pattern.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, validators, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { Button, type ButtonSize, type ButtonVariant } from '../button/button.js';
 
@@ -66,6 +66,7 @@ export class ButtonGroup {
 
   /** Render a group of Buttons into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: ButtonGroupOptions): ButtonGroup {
+    assertFactoryArguments('ButtonGroup', 'host', host, options, true);
     return new ButtonGroup(host, options, 'create');
   }
 

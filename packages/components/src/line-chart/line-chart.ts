@@ -16,6 +16,7 @@ import {
   type Direction,
   type Instant,
   type ZonedDateTime,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { drawAxisTitle, drawBaseline, drawCategoryLabels, drawValueAxis, fontSize, textWidth, type PlotRect } from '../internal/chart/axis.js';
 import { ChartFrame, type FrameMark, type HoverResult, type LegendItem, type TableData, type TooltipContent, type TooltipRow } from '../internal/chart/frame.js';
@@ -222,6 +223,7 @@ export class LineChart {
 
   /** Render a line chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: LineChartOptions): LineChart {
+    assertFactoryArguments('LineChart', 'host', host, options, true);
     return new LineChart(host, options);
   }
 

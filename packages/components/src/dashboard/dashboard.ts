@@ -3,7 +3,7 @@
  * loads widget data through the data layer, and keeps the definition as the single source of truth.
  * Every change produces a new validated definition (`aui-dashboard-change`); the host persists it (R18-13).
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getCommonConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getCommonConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { getByPointer } from '@absoluteui/helpers/json';
 import type { BusinessCalendarEngine } from '../business-calendar/engine.js';
 import { DashboardGrid, type DashboardGridLayoutChangeDetail } from '../dashboard-grid/dashboard-grid.js';
@@ -191,6 +191,7 @@ export class Dashboard {
   builderHooks: { openBuilder?: () => void; openJson?: () => void; editWidget?: (id: string) => void } = {};
 
   static create(host: HTMLElement, options: DashboardOptions): Dashboard {
+    assertFactoryArguments('Dashboard', 'host', host, options, true);
     return new Dashboard(host, options);
   }
 

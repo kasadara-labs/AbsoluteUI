@@ -19,6 +19,7 @@ import {
   SURFACES,
   WIDGET_TYPE_PATTERN,
 } from '../definition.js';
+import { builtInWidgetContracts, type BuiltInWidgetContract } from '../widgets/contracts.js';
 
 /** A JSON Schema object (plain JSON). */
 export type JsonSchema = Readonly<Record<string, unknown>>;
@@ -182,4 +183,11 @@ export function definitionSchema(options: DefinitionSchemaOptions = {}): JsonSch
       ['schemaVersion', 'id', 'title', 'widgets'],
     ),
   };
+}
+
+export { builtInWidgetContracts, builtInWidgetTypes, type BuiltInWidgetContract, type WidgetOptionContract } from '../widgets/contracts.js';
+
+/** The contract of a built-in widget type, or `undefined` for any other name (custom types). */
+export function builtInWidgetContract(type: string): BuiltInWidgetContract | undefined {
+  return Object.hasOwn(builtInWidgetContracts, type) ? builtInWidgetContracts[type] : undefined;
 }

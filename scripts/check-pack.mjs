@@ -50,6 +50,13 @@ for (const name of packageNames) {
   // Published packages carry their full documentation (scripts/generate-readmes.mjs, R14-4).
   if (pkg.private !== true && !files.includes('README.md')) errors.push(`${pkg.name}: missing README.md; run npm run generate:readmes`);
   if (!files.some((f) => f.startsWith('dist/'))) errors.push(`${pkg.name}: no dist files; run npm run build first`);
+  // Stylesheet entry points need a types condition, or TypeScript 6 rejects their side-effect imports (TS2882, GitHub issue #10).
+  for (const [key, target] of Object.entries(pkg.exports ?? {})) {
+    if (!key.endsWith('.css')) continue;
+    const types = typeof target === 'object' && target !== null ? target.types : undefined;
+    if (typeof types !== 'string') errors.push(`${pkg.name}: export ${key} needs a "types" condition (./dist/css.d.ts)`);
+    else if (!files.includes(types.startsWith('./') ? types.slice(2) : types)) errors.push(`${pkg.name}: export ${key} types file ${types} is not in the package`);
+  }
 }
 if (errors.length) fail(errors);
 console.log('check:pack: ok');

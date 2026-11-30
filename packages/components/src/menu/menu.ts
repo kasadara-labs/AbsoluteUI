@@ -8,7 +8,7 @@
  * The levels are rendered and driven by the shared menu engine (engine.ts), which
  * Menu Bar and Context Menu reuse.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, assertFactoryArguments } from '@absoluteui/core';
 import type { Placement } from '@absoluteui/utilities';
 import { assertMenuItems, MenuEngine, type MenuIcons, type MenuItem, type MenuRenderItem, type MenuSelectDetail } from './engine.js';
 
@@ -76,6 +76,7 @@ export class Menu {
 
   /** Attach a menu to a trigger button. The popup is inserted after the trigger. */
   static create(trigger: HTMLButtonElement, options: MenuOptions): Menu {
+    assertFactoryArguments('Menu', 'trigger', trigger, options, true);
     return new Menu(trigger, options);
   }
 

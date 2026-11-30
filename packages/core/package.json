@@ -1,6 +1,6 @@
 {
   "name": "@absoluteui/core",
-  "version": "0.13.2",
+  "version": "0.13.3",
   "description": "AbsoluteUI core: configuration, diagnostics, i18n, timezone, and sanitization engines.",
   "type": "module",
   "license": "Apache-2.0",
@@ -32,6 +32,6 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@absoluteui/helpers": "0.13.2"
+    "@absoluteui/helpers": "0.13.3"
   }
 }

@@ -7,7 +7,7 @@
  * track and drag. A Form control: it validates, serializes, and resets with Form,
  * and native forms receive hidden inputs.
  */
-import { configurationError, defineComponentConfig, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, DisposableGroup, createId } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, DisposableGroup, createId, assertFactoryArguments } from '@absoluteui/core';
 import { applyVisuallyHidden } from '@absoluteui/utilities';
 import { FieldChrome, registerControl, setDescribedBy, type ControlValidity, type FormControl } from '../internal/field.js';
 
@@ -108,6 +108,7 @@ export class Slider implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: SliderOptions): Slider {
+    assertFactoryArguments('Slider', 'host', host, options, true);
     return new Slider(host, options);
   }
 

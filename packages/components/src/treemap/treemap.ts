@@ -6,7 +6,7 @@
  * goes back up. Tiles are keyboard-reachable in size order and print their label
  * and value when they fit. The data table lists the whole hierarchy. No animation.
  */
-import { defineComponentConfig, emit, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, emit, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { announce } from '@absoluteui/utilities';
 import { fontSize, textWidth, truncateText } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase } from '../internal/chart/base.js';
@@ -196,6 +196,7 @@ export class Treemap extends FrameChart<TreemapOptions, Model> {
 
   /** Render a treemap into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: TreemapOptions): Treemap {
+    assertFactoryArguments('Treemap', 'host', host, options, true);
     return new Treemap(host, options);
   }
 

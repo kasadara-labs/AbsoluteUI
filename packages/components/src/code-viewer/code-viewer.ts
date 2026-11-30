@@ -7,7 +7,7 @@
  * scroll it with the arrow, Page, Home, and End keys; diff lines carry visually hidden
  * "Added" and "Removed" prefixes, so the change is never conveyed by color alone.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, type Density } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, type Density, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { checkIcon } from '@absoluteui/icons/set/check';
 import { copyIcon } from '@absoluteui/icons/set/copy';
@@ -216,6 +216,7 @@ export class CodeViewer {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: CodeViewerOptions): CodeViewer {
+    assertFactoryArguments('CodeViewer', 'host', host, options, true);
     return new CodeViewer(host, options);
   }
 

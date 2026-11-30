@@ -8,7 +8,7 @@
  * A form control like Textarea: label, help text, validation (required, length), and
  * `Form` integration. Chat uses it as its composer; it also works on its own.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { paperclipIcon } from '@absoluteui/icons/set/paperclip';
 import { sendIcon } from '@absoluteui/icons/set/send';
@@ -205,6 +205,7 @@ export class PromptInput implements FormControl {
 
   /** Render into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: PromptInputOptions): PromptInput {
+    assertFactoryArguments('PromptInput', 'host', host, options, true);
     return new PromptInput(host, options);
   }
 

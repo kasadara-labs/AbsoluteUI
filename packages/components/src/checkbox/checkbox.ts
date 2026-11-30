@@ -5,7 +5,7 @@
  * property exposes aria-checked="mixed" natively). The check and minus marks
  * are icons layered over the input, so checked state never relies on color alone.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, createId } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, createId, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
 import { resolveValidity, runValidator, VALID, type FieldValidity, type Outcome } from '../internal/validation.js';
@@ -80,6 +80,7 @@ export class Checkbox implements FormControl {
 
   /** Render a checkbox into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: CheckboxOptions): Checkbox {
+    assertFactoryArguments('Checkbox', 'host', host, options, true);
     return new Checkbox(host, options);
   }
 

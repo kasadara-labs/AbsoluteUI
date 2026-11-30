@@ -7,7 +7,7 @@
  * series. Crosshair, zoom and pan over categories, a legend that toggles series,
  * a generated summary, and a data table fallback are built in. No animation.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawBaseline, drawCategoryLabels, drawValueAxis, fontSize, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase, type ChartSeriesToggleDetail } from '../internal/chart/base.js';
 import { assertValueAxis, assertZoomRange, plotRect, plotVertical, valueAxisWidth, valueTicks, type ValueAxisInput } from '../internal/chart/cartesian.js';
@@ -136,6 +136,7 @@ export class ComboChart extends FrameChart<ComboChartOptions, Model> {
 
   /** Render a combo chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: ComboChartOptions): ComboChart {
+    assertFactoryArguments('ComboChart', 'host', host, options, true);
     return new ComboChart(host, options);
   }
 

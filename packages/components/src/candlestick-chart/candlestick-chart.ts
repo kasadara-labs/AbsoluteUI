@@ -7,7 +7,7 @@
  * listed in the summary). Crosshair, zoom and pan (ChartZoom), keyboard navigation
  * along the sessions, tooltips, a generated summary, and the data table are built in.
  */
-import { defineComponentConfig, formatPlainDate, getMessage, registerMessages, validators, type Direction, type PlainDate } from '@absoluteui/core';
+import { defineComponentConfig, formatPlainDate, getMessage, registerMessages, validators, type Direction, type PlainDate, assertFactoryArguments } from '@absoluteui/core';
 import { isPlainDate, toEpochDay } from '@absoluteui/helpers/date';
 import { drawAxisTitle, drawBaseline, drawCategoryLabels, drawValueAxis, fontSize, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase, type ChartSeriesToggleDetail } from '../internal/chart/base.js';
@@ -158,6 +158,7 @@ export class CandlestickChart extends FrameChart<CandlestickChartOptions, Model>
 
   /** Render a candlestick chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: CandlestickChartOptions): CandlestickChart {
+    assertFactoryArguments('CandlestickChart', 'host', host, options, true);
     return new CandlestickChart(host, options);
   }
 

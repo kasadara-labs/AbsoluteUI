@@ -12,7 +12,7 @@
  * Children stay owned by the page or framework: the grid only positions them and
  * adds its handles in edit mode. Removing a child from the DOM removes its item.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon } from '@absoluteui/icons';
 import { announce, matchesHotkey, observeMutations, observeResize, trackPointerDrag, type DragMove, type PointerDrag } from '@absoluteui/utilities';
 import { AutoScroller } from './auto-scroll.js';
@@ -167,6 +167,7 @@ export class DashboardGrid {
 
   /** Enhance `host` into a dashboard grid. */
   static create(host: HTMLElement, options: DashboardGridOptions): DashboardGrid {
+    assertFactoryArguments('DashboardGrid', 'host', host, options, true);
     return new DashboardGrid(host, options);
   }
 

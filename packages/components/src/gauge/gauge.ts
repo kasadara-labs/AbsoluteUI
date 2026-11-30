@@ -7,7 +7,7 @@
  * focusable (a static reading). Deliberately independent of the chart frame so it
  * stays small. No animation.
  */
-import { configurationError, createId, defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { assertTheme, ChartStyler, resolveCorners, type ChartTheme } from '../internal/chart/style.js';
 import { fmt, sectorPath, svgElement } from '../internal/chart/svg.js';
 
@@ -120,6 +120,7 @@ export class Gauge {
 
   /** Render a gauge into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: GaugeOptions): Gauge {
+    assertFactoryArguments('Gauge', 'host', host, options, true);
     return new Gauge(host, options);
   }
 

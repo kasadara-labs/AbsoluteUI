@@ -5,7 +5,7 @@
  * arrow keys move between tags; Space selects; Delete or Backspace removes. Static
  * labels are Badge.
  */
-import { configurationError, defineComponentConfig, emit, getCommonConfig, getMessage, registerMessages, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, emit, getCommonConfig, getMessage, registerMessages, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, createRovingTabindex, type RovingTabindex } from '@absoluteui/utilities';
 
@@ -88,6 +88,7 @@ export class TagGroup {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: TagGroupOptions): TagGroup {
+    assertFactoryArguments('TagGroup', 'host', host, options, true);
     return new TagGroup(host, options);
   }
 

@@ -6,7 +6,7 @@
  * preview with Schema Form, a JSON view with validated import, and undo/redo. Every control is an
  * AbsoluteUI component.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { safeJsonParse } from '@absoluteui/helpers/json';
 import type { IconRef } from '@absoluteui/icons';
 import { announce, trackPointerDrag, type PointerDrag } from '@absoluteui/utilities';
@@ -241,6 +241,7 @@ export class FormBuilder {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: FormBuilderOptions): FormBuilder {
+    assertFactoryArguments('FormBuilder', 'host', host, options, true);
     return new FormBuilder(host, options);
   }
 

@@ -5,7 +5,7 @@
  * the group; aria-invalid is set on each checkbox, because the group role does
  * not support it.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, createId, formatNumber, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, createId, formatNumber, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
 import { resolveValidity, runValidator, VALID, type FieldValidity, type Outcome } from '../internal/validation.js';
@@ -100,6 +100,7 @@ export class CheckboxGroup implements FormControl {
 
   /** Render a checkbox group into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: CheckboxGroupOptions): CheckboxGroup {
+    assertFactoryArguments('CheckboxGroup', 'host', host, options, true);
     return new CheckboxGroup(host, options);
   }
 

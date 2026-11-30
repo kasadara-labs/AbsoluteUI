@@ -9,7 +9,7 @@
  * change is applied with `grid.setLayout` or `grid.setFilter` on drop or Apply.
  * A separate class, so a grid without a field list does not bundle it.
  */
-import { createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon } from '@absoluteui/icons';
 import { announce, trackPointerDrag, type PointerDrag } from '@absoluteui/utilities';
 import { fail, omit, type PivotAggregate, type PivotArea, type PivotKey, type PivotLayout, type PivotLayoutInput, type PivotMembersResult, type PivotValue } from './model.js';
@@ -150,6 +150,7 @@ export class PivotFieldList {
   #suppressBlur = false;
 
   static create<Row>(host: HTMLElement, options: PivotFieldListOptions<Row>): PivotFieldList {
+    assertFactoryArguments('PivotFieldList', 'host', host, options, true);
     return new PivotFieldList(host, options);
   }
 

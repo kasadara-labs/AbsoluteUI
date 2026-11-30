@@ -26,6 +26,7 @@ import {
   type Density,
   type Direction,
   type Disposer,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon } from '@absoluteui/icons';
 import { announce, autoPosition, focusFirst, observeResize, openPopover, shouldAnimate, trackPointerDrag, type PopoverHandle } from '@absoluteui/utilities';
@@ -1375,6 +1376,7 @@ export class DataGrid<Row> {
   }
 
   static create<Row>(host: HTMLElement, options: DataGridOptions<Row>): DataGrid<Row> {
+    assertFactoryArguments('DataGrid', 'host', host, options, true);
     if (host.childElementCount > 0) throw configurationError('DATA_GRID_OPTIONS', 'The data grid host must be empty.', { component: 'dataGrid', property: 'host', expected: 'empty element' });
     assertOptions(options, true);
     return new DataGrid(host, options);

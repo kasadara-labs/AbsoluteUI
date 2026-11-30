@@ -9,7 +9,7 @@
  * half its minimum collapses it. The component stores nothing: the application persists the
  * sizes it receives in `aui-change` and passes them back as `sizes`.
  */
-import { configurationError, createId, defineComponentConfig, emit, getMessage, registerMessages, releaseNode, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, emit, getMessage, registerMessages, releaseNode, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { observeResize, trackPointerDrag, type PointerDrag } from '@absoluteui/utilities';
 
 export type SplitterOrientation = 'horizontal' | 'vertical';
@@ -114,6 +114,7 @@ export class Splitter {
 
   /** Render into `host` (the host's children are replaced by the panes). */
   static create(host: HTMLElement, options: SplitterOptions): Splitter {
+    assertFactoryArguments('Splitter', 'host', host, options, true);
     return new Splitter(host, options);
   }
 

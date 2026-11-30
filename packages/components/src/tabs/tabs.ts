@@ -5,7 +5,7 @@
  * orientation (mirrored in RTL); disabled tabs are skipped. A horizontally
  * overflowing tablist scrolls and keeps the selected tab in view.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { getNextIndex, observeMutations } from '@absoluteui/utilities';
 
@@ -91,6 +91,7 @@ export class Tabs {
 
   /** Render tabs into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: TabsOptions): Tabs {
+    assertFactoryArguments('Tabs', 'host', host, options, true);
     return new Tabs(host, options);
   }
 

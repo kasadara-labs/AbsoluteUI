@@ -24,6 +24,7 @@ import {
   type Disposer,
   type PlainDate,
   type Range,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { autoPosition, openPopover, type PopoverHandle } from '@absoluteui/utilities';
@@ -178,6 +179,7 @@ export class DateRangePicker implements FormControl {
 
   /** Render a date range picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: DateRangePickerOptions): DateRangePicker {
+    assertFactoryArguments('DateRangePicker', 'host', host, options, true);
     return new DateRangePicker(host, options);
   }
 

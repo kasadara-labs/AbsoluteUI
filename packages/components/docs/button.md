@@ -124,7 +124,8 @@ default, hover, active, focus-visible, disabled (native `disabled`; `disabled` o
 ## 15. Accessibility notes
 
 - Loading is conveyed through the accessible name because `aria-busy` is not reliably announced on buttons.
-- Icon-only buttons without an accessible name are rejected at construction (`BUTTON_ICON_ONLY_LABEL`).
+- Icon-only buttons without an accessible name are rejected at construction (`BUTTON_ICON_ONLY_LABEL`); a whitespace-only `label` or `aria-label` does not count as a name.
+- With `diagnostics: 'development'`, a button that still has no name once the current synchronous code has run (no text, `label`, `aria-label`, `aria-labelledby`, or `title`) is reported through `reportError` as `BUTTON_NAME`; it is never thrown.
 - Minimum target size is 1.5rem (WCAG 2.5.8); compact `sm` buttons are 1.75rem high.
 - Manual screen-reader verification is pending (see Known limitations).
 
@@ -205,7 +206,8 @@ More examples, type-checked in CI: `metadata/button/examples.json`.
 | Code | Category | Cause |
 |---|---|---|
 | `BUTTON_HOST` | configuration | Host is neither a `<button>` nor an `<a>`. |
-| `BUTTON_ICON_ONLY_LABEL` | configuration | Icon-only button without an accessible name. |
+| `BUTTON_ICON_ONLY_LABEL` | configuration | Icon-only button without an accessible name (whitespace-only names do not count). |
+| `BUTTON_NAME` | configuration | Development diagnostic, reported and not thrown: a button without any accessible name. |
 | `CFG_INVALID_VALUE` / `CFG_UNKNOWN_OPTION` | configuration | Invalid or unknown option; the message names the property and expected type, never the value. |
 
 A failed construction leaves no listeners or subscriptions behind.

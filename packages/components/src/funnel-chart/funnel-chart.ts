@@ -5,7 +5,7 @@
  * conversion from the first and the previous stage, and is keyboard-reachable
  * (Up/Down or Left/Right). The data table lists the same conversions. No animation.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { fontSize, textWidth, truncateText } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase } from '../internal/chart/base.js';
 import { ChartFrame, type FrameMark, type HoverResult, type TableData, type TooltipContent } from '../internal/chart/frame.js';
@@ -98,6 +98,7 @@ export class FunnelChart extends FrameChart<FunnelChartOptions, Model> {
 
   /** Render a funnel chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: FunnelChartOptions): FunnelChart {
+    assertFactoryArguments('FunnelChart', 'host', host, options, true);
     return new FunnelChart(host, options);
   }
 

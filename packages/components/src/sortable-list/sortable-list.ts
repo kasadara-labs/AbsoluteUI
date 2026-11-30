@@ -8,7 +8,7 @@
  * around it), so focus and pointer capture survive the reorder. The new order is
  * reported with `aui-change`; persisting it is the consumer's job.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, trackPointerDrag, type DragMove, type PointerDrag } from '@absoluteui/utilities';
 
@@ -110,6 +110,7 @@ export class SortableList {
 
   /** Render a sortable list into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: SortableListOptions): SortableList {
+    assertFactoryArguments('SortableList', 'host', host, options, true);
     return new SortableList(host, options);
   }
 

@@ -7,7 +7,7 @@
  * every edit; editing inside a mention turns it back into plain text. Nothing is
  * rendered as HTML. A Form control with a hidden input carrying the JSON value.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { announce, applyVisuallyHidden, autoPosition, openPopover, type PopoverHandle } from '@absoluteui/utilities';
 import { counterText, FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -219,6 +219,7 @@ export class MentionInput implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: MentionInputOptions): MentionInput {
+    assertFactoryArguments('MentionInput', 'host', host, options, true);
     return new MentionInput(host, options);
   }
 

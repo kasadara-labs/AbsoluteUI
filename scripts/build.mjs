@@ -85,6 +85,15 @@ const pkgs = {};
 for (const name of esbuildPackageNames) pkgs[name] = await buildJs(name);
 const themeScss = await buildTheme(pkgs.theme);
 buildComponentStyles(pkgs.components, themeScss);
+// Stylesheet entry points resolve to this declaration through their "types" condition, so side-effect
+// imports (import '@absoluteui/components/button/style.css') type-check under TypeScript 6's
+// noUncheckedSideEffectImports without a project-level declaration (GitHub issue #10).
+for (const name of ['theme', 'components']) {
+  writeFileSync(join(root, 'packages', name, 'dist', 'css.d.ts'), `${banner(pkgs[name].name, pkgs[name].version)}
+// Stylesheet entry point: imported for its side effect only.
+export {};
+`);
+}
 
 // Angular adapter (SPEC section 22): ngc partial compilation (Angular Package Format linker
 // input), then minified like every other package. check:angular proves the minified

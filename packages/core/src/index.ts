@@ -1,4 +1,4 @@
-export { AbsoluteUIError, configurationError, validationError, runtimeError, getDiagnosticsMode } from './errors.js';
+export { AbsoluteUIError, assertFactoryArguments, configurationError, validationError, runtimeError, getDiagnosticsMode } from './errors.js';
 export type { ErrorCategory, ErrorDetails, DiagnosticsMode } from './errors.js';
 
 export {
@@ -11,6 +11,7 @@ export {
   commonSchema,
   normalizeConfig,
   describeComponentConfig,
+  unregisteredComponentConfig,
 } from './config/config.js';
 export type {
   CommonConfig,

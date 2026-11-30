@@ -1,6 +1,6 @@
 {
   "name": "@absoluteui/mcp",
-  "version": "0.13.2",
+  "version": "0.13.3",
   "description": "AbsoluteUI MCP server: local, read-only, version-matched AbsoluteUI knowledge and checks for AI coding assistants over stdio.",
   "type": "module",
   "license": "Apache-2.0",

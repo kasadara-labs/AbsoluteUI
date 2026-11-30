@@ -34,6 +34,7 @@ import {
   validators,
   type PlainDate,
   type Range,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
@@ -217,6 +218,7 @@ export class Calendar {
 
   /** Render a calendar into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: CalendarOptions = {}): Calendar {
+    assertFactoryArguments('Calendar', 'host', host, options, true);
     return new Calendar(host, options);
   }
 

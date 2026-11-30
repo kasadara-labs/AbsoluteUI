@@ -5,7 +5,7 @@
  * the constraint checks and shows the Error Summary, and server errors map back by pointer. Unsupported
  * keywords are configuration errors, never silently ignored.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, instantToString, parseInstant, parsePlainDate, parsePlainTime, plainTimeToString, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, instantToString, parseInstant, parsePlainDate, parsePlainTime, plainTimeToString, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { announce } from '@absoluteui/utilities';
 import type { BusinessCalendarEngine } from '../business-calendar/engine.js';
 import { Button } from '../button/button.js';
@@ -637,6 +637,7 @@ export class SchemaForm {
 
   /** Render into `host` (the host's children are replaced). Throws a configuration error for an unsupported schema. */
   static create(host: HTMLElement, options: SchemaFormOptions): SchemaForm {
+    assertFactoryArguments('SchemaForm', 'host', host, options, true);
     return new SchemaForm(host, options);
   }
 

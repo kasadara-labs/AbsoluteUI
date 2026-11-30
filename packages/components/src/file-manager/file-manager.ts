@@ -26,6 +26,7 @@ import {
   runtimeError,
   validators,
   type Density,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { arrowUpIcon } from '@absoluteui/icons/set/arrow-up';
@@ -411,6 +412,7 @@ export class FileManager {
 
   /** Render into `host` (the host's children are replaced) and list the root folder. */
   static create(host: HTMLElement, options: FileManagerOptions): FileManager {
+    assertFactoryArguments('FileManager', 'host', host, options, true);
     return new FileManager(host, options);
   }
 

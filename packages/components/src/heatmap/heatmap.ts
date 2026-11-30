@@ -7,7 +7,7 @@
  * step's range, every cell is keyboard-reachable (arrow keys in two dimensions),
  * and the data table holds the exact matrix. No animation.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawCategoryLabels, fontSize, textWidth, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase } from '../internal/chart/base.js';
 import { ChartFrame, type FrameMark, type HoverResult, type LegendItem, type TableData, type TooltipContent } from '../internal/chart/frame.js';
@@ -125,6 +125,7 @@ export class Heatmap extends FrameChart<HeatmapOptions, Model> {
 
   /** Render a heatmap into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: HeatmapOptions): Heatmap {
+    assertFactoryArguments('Heatmap', 'host', host, options, true);
     return new Heatmap(host, options);
   }
 

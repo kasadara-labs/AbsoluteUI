@@ -4,7 +4,7 @@
  * colors, the optional dot, and the optional icon are decorative. Never interactive:
  * removable or selectable tags are Tag Group.
  */
-import { configurationError, defineComponentConfig, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { subscribeWhileHosted } from '../internal/weak.js';
 
@@ -53,6 +53,7 @@ export class Badge {
 
   /** Render into `host` (the host's children are replaced). A `<span>` host keeps the badge inline. */
   static create(host: HTMLElement, options: BadgeOptions): Badge {
+    assertFactoryArguments('Badge', 'host', host, options, true);
     return new Badge(host, options);
   }
 

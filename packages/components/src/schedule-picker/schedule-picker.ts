@@ -39,6 +39,7 @@ import {
   type PlainDate,
   type PlainDateTime,
   type RecurrenceRule,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { DatePicker } from '../date-picker/date-picker.js';
@@ -272,6 +273,7 @@ export class SchedulePicker implements FormControl {
   #span = 60 * MINUTE;
 
   static create(host: HTMLElement, options: SchedulePickerOptions): SchedulePicker {
+    assertFactoryArguments('SchedulePicker', 'host', host, options, true);
     return new SchedulePicker(host, options);
   }
 

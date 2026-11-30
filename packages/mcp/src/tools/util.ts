@@ -1,5 +1,5 @@
 /** Shared helpers for tool handlers: name suggestions, size-aware selection, and text helpers. */
-import type { JsonObject, JsonValue } from '../protocol/jsonrpc.js';
+import { isJsonArray, type JsonObject, type JsonValue } from '../protocol/jsonrpc.js';
 import { ToolInputError } from '../surface.js';
 
 /** Character budget for one tool result (the server rejects results above 25,000; leave room for the envelope). */
@@ -78,6 +78,71 @@ export function fit(parts: readonly (readonly [string, JsonValue])[], budget: nu
     used += cost;
   }
   return { included, omitted };
+}
+
+/**
+ * Splits one oversized value into pages of at most `budget` characters (GitHub issue #3), in a stable
+ * order: arrays by items, objects by keys (an oversized key's value is split in turn), long strings by
+ * characters. Every page has the shape of the value; concatenating the pages' arrays (and strings) in page
+ * order restores it. A single array item larger than the budget is split as its own value.
+ */
+export function paginate(value: JsonValue, budget: number): JsonValue[] {
+  const limit = Math.max(256, budget);
+  if (size(value) <= limit) return [value];
+  if (typeof value === 'string') {
+    const pages: JsonValue[] = [];
+    // JSON escaping can grow a character up to six; slice conservatively.
+    const step = Math.max(64, Math.floor((limit - 2) / 6));
+    for (let i = 0; i < value.length; i += step) pages.push(value.slice(i, i + step));
+    return pages;
+  }
+  if (isJsonArray(value)) {
+    const pages: JsonValue[] = [];
+    let current: JsonValue[] = [];
+    let used = 2;
+    const flush = (): void => {
+      if (current.length > 0) pages.push(current);
+      current = [];
+      used = 2;
+    };
+    for (const item of value) {
+      const cost = size(item) + 1;
+      if (cost > limit - 2) {
+        flush();
+        for (const part of paginate(item, limit - 4)) pages.push([part]);
+        continue;
+      }
+      if (used + cost > limit) flush();
+      current.push(item);
+      used += cost;
+    }
+    flush();
+    return pages;
+  }
+  if (value !== null && typeof value === 'object') {
+    const pages: JsonValue[] = [];
+    let current: Record<string, JsonValue> = {};
+    let used = 2;
+    const flush = (): void => {
+      if (Object.keys(current).length > 0) pages.push(current);
+      current = {};
+      used = 2;
+    };
+    for (const [key, item] of Object.entries(value)) {
+      const cost = size(item) + key.length + 4;
+      if (cost > limit - 2) {
+        flush();
+        for (const part of paginate(item, limit - key.length - 8)) pages.push({ [key]: part });
+        continue;
+      }
+      if (used + cost > limit) flush();
+      current[key] = item;
+      used += cost;
+    }
+    flush();
+    return pages;
+  }
+  return [value];
 }
 
 export function firstSentence(text: string): string {

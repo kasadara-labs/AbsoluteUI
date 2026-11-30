@@ -26,6 +26,7 @@ import {
   validators,
   type Density,
   type Direction,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon } from '@absoluteui/icons';
 import { announce, observeResize } from '@absoluteui/utilities';
@@ -216,6 +217,7 @@ export class PivotGrid<Row = unknown> {
   #ready: Promise<void> = Promise.resolve();
 
   static create<Row>(host: HTMLElement, options: PivotGridOptions<Row>): PivotGrid<Row> {
+    assertFactoryArguments('PivotGrid', 'host', host, options, true);
     return new PivotGrid(host, options);
   }
 

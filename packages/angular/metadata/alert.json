@@ -18,7 +18,7 @@
           "name": "message",
           "type": "string | Node",
           "required": false,
-          "description": "Message; strings render as text."
+          "description": "Message; strings render as text. Required and non-empty (an empty message throws). In Angular, the message input is optional only because projected content can supply the message instead."
         },
         {
           "name": "tone",

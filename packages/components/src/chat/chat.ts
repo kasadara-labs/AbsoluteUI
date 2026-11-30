@@ -29,6 +29,7 @@ import {
   validators,
   type Instant,
   type PlainDate,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { daysBetween, formatRelativeDate, isPlainDate } from '@absoluteui/helpers/date';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
@@ -375,6 +376,7 @@ export class Chat {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: ChatOptions): Chat {
+    assertFactoryArguments('Chat', 'host', host, options, true);
     return new Chat(host, options);
   }
 

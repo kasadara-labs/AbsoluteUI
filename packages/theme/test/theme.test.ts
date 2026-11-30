@@ -146,3 +146,16 @@ describe('exports (§10.6)', () => {
     expect(scss).not.toMatch(/[^.]unquote\(/);
   });
 });
+
+describe('hasTheme (GitHub issue #12)', () => {
+  it('accepts built-in and registered names only', async () => {
+    const { hasTheme, registerTheme, absoluteDefault } = await import('../src/index.js');
+    expect(hasTheme('absolute-default')).toBe(true);
+    expect(hasTheme('absolute-system')).toBe(true);
+    expect(hasTheme('issue12-theme')).toBe(false);
+    registerTheme({ ...absoluteDefault, name: 'issue12-theme' });
+    expect(hasTheme('issue12-theme')).toBe(true);
+    expect(hasTheme('issue12-theme-system')).toBe(false);
+    expect(hasTheme('not-a-theme')).toBe(false);
+  });
+});

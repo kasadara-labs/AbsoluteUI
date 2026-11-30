@@ -12,6 +12,7 @@ import {
   plainYearMonthToString,
   registerMessages,
   type PlainYearMonth,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { PeriodPicker, periodConfigSchema, type LayoutPart, type PeriodKind, type PeriodPickerConfig, type PeriodPickerOptions } from '../internal/period-picker.js';
 
@@ -82,6 +83,7 @@ const MONTH_KIND: PeriodKind<PlainYearMonth, MonthPickerOptions> = {
 export class MonthPicker extends PeriodPicker<PlainYearMonth, MonthPickerOptions> {
   /** Render a month picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: MonthPickerOptions): MonthPicker {
+    assertFactoryArguments('MonthPicker', 'host', host, options, true);
     return new MonthPicker(host, options);
   }
 

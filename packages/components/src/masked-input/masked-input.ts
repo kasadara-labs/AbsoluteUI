@@ -9,7 +9,7 @@
  * Placeholder characters are never part of the value. A Form control with a hidden input
  * submitting the raw or the formatted value.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { applyVisuallyHidden } from '@absoluteui/utilities';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -281,6 +281,7 @@ export class MaskedInput implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: MaskedInputOptions): MaskedInput {
+    assertFactoryArguments('MaskedInput', 'host', host, options, true);
     return new MaskedInput(host, options);
   }
 

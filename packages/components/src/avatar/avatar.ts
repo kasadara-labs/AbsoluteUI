@@ -5,7 +5,7 @@
  * shown; set `decorative` when the name is already visible next to it. The component
  * never fetches anything itself: only the image element loads `src`.
  */
-import { configurationError, defineComponentConfig, getMessage, registerMessages, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, getMessage, registerMessages, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { subscribeWhileHosted } from '../internal/weak.js';
 
@@ -96,6 +96,7 @@ export class Avatar {
 
   /** Render into `host` (the host's children are replaced). A `<span>` host keeps it inline. */
   static create(host: HTMLElement, options: AvatarOptions): Avatar {
+    assertFactoryArguments('Avatar', 'host', host, options, true);
     return new Avatar(host, options);
   }
 

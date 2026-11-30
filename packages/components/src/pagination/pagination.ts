@@ -4,7 +4,7 @@
  * <select>, and a result summary. Page changes are announced politely. At
  * narrow widths a container query swaps the page numbers for "Page 3 of 10".
  */
-import { configurationError, DisposableGroup, defineComponentConfig, emit, formatNumber, getMessage, registerMessages, validators, createId, type Direction } from '@absoluteui/core';
+import { configurationError, DisposableGroup, defineComponentConfig, emit, formatNumber, getMessage, registerMessages, validators, createId, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 
@@ -130,6 +130,7 @@ export class Pagination {
 
   /** Render pagination into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: PaginationOptions): Pagination {
+    assertFactoryArguments('Pagination', 'host', host, options, true);
     return new Pagination(host, options);
   }
 

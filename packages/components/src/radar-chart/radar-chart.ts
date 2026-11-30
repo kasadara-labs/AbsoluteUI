@@ -7,7 +7,7 @@
  * pie charts, decision C5). A shared radial scale, rings, and spokes are drawn
  * aria-hidden; the summary and data table carry the values.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { fontSize, textWidth, truncateText } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase, type ChartSeriesToggleDetail } from '../internal/chart/base.js';
 import { assertValueAxis, type ValueAxisInput } from '../internal/chart/cartesian.js';
@@ -96,6 +96,7 @@ export class RadarChart extends FrameChart<RadarChartOptions, Model> {
 
   /** Render a radar chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: RadarChartOptions): RadarChart {
+    assertFactoryArguments('RadarChart', 'host', host, options, true);
     return new RadarChart(host, options);
   }
 

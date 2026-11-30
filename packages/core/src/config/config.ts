@@ -4,7 +4,7 @@
  * Precedence (most specific wins, section 6.3):
  *   built-in default -> theme common -> theme component -> global common -> global component -> instance
  */
-import { configurationError, setDiagnosticsMode, type DiagnosticsMode } from '../errors.js';
+import { configurationError, getDiagnosticsMode, setDiagnosticsMode, type DiagnosticsMode } from '../errors.js';
 import type { TimeZoneEngine } from '../timezone/engine.js';
 import { isLocale, isRecord, isTimeZone, isNonEmptyString, nullable, oneOf, type Guard } from './validators.js';
 
@@ -20,6 +20,10 @@ export interface CommonConfig {
   density: Density;
   direction: Direction;
   animation: AnimationMode;
+  /**
+   * Theme name. Not checked here, because custom themes may register after configuration: the theme runtime
+   * checks it when applying (THEME_UNKNOWN); `hasTheme(name)` from @absoluteui/theme checks it beforehand.
+   */
   theme: string;
   disambiguation: Disambiguation;
   diagnostics: DiagnosticsMode;
@@ -119,18 +123,43 @@ const registry = new Map<string, Registration>();
 const validated = new Set<string>();
 const listeners = new Set<() => void>();
 
+/** Edit distance of two short names, capped at 3. */
+function distance(a: string, b: string): number {
+  if (Math.abs(a.length - b.length) > 2) return 3;
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min((row[j] ?? 0) + 1, (next[j - 1] ?? 0) + 1, (row[j - 1] ?? 0) + (a[i - 1] === b[j - 1] ? 0 : 1));
+    row = next;
+  }
+  return Math.min(3, row[b.length] ?? 3);
+}
+
+/**
+ * An unknown key is input and may hold anything, even a secret (GitHub issue #17). The diagnostic names it
+ * only when it is a short option-like name within two edits of a known option (a typo); otherwise it says
+ * `<unknown option>`. Known names are listed, so the diagnostic stays actionable.
+ */
+function unknownOption(key: string, known: readonly string[]): { readonly shown: string; readonly near: string | undefined } {
+  const near = /^[A-Za-z][A-Za-z]{0,39}$/.test(key) ? known.find((name) => distance(key.toLowerCase(), name.toLowerCase()) <= 2) : undefined;
+  return { shown: near === undefined ? '<unknown option>' : key, near };
+}
+
 function validateOptions(values: AnyRecord, schema: Record<string, OptionSpec<unknown>>, path: string, component?: string): AnyRecord {
   const out: AnyRecord = {};
   for (const [key, value] of Object.entries(values)) {
-    const spec = schema[key];
-    const property = `${path}.${key}`;
+    const spec = Object.hasOwn(schema, key) ? schema[key] : undefined;
     if (spec === undefined) {
+      const known = Object.keys(schema);
+      const { shown, near } = unknownOption(key, known);
       throw configurationError('CFG_UNKNOWN_OPTION', 'Unknown configuration option.', {
-        property,
+        property: `${path}.${shown}`,
+        expected: `one of: ${known.slice(0, 40).join(', ')}${known.length > 40 ? ', ...' : ''}`,
         ...(component === undefined ? {} : { component }),
-        remediation: 'Check the option name against the component documentation.',
+        remediation: near === undefined ? 'Check the option name against the component documentation.' : `Did you mean '${near}'?`,
       });
     }
+    const property = `${path}.${key}`;
     if (value === undefined) continue;
     if (!spec.validate(value)) {
       throw configurationError('CFG_INVALID_VALUE', 'Invalid configuration value.', {
@@ -255,6 +284,17 @@ export function describeComponentConfig(name: string): { readonly optionNames: r
   return { optionNames: Object.freeze(Object.keys(componentSchema(reg))), inheritedOptionNames: Object.freeze([...reg.inherits]) };
 }
 
+/**
+ * Names of configured component sections (global or theme layer) that no imported component has
+ * registered (GitHub issue #8). Components register when their module is imported, so a section can be
+ * set before its component loads; call this once your components are imported (for example in a test or
+ * in development) to catch misspelled names such as `dataTabel`.
+ */
+export function unregisteredComponentConfig(): readonly string[] {
+  const names = new Set([...Object.keys(globalLayer.components), ...Object.keys(themeLayer.components)]);
+  return Object.freeze([...names].filter((name) => !registry.has(name)).sort());
+}
+
 /** Resolved common configuration. */
 export function getCommonConfig(): Readonly<CommonConfig> {
   const out: AnyRecord = {};
@@ -309,6 +349,16 @@ export function defineComponentConfig<T extends object, const I extends keyof Co
     }
     validated.add(name);
   };
+  // A component section configured before the component's module was imported is checked as soon as the
+  // component registers (GitHub issue #8). In development diagnostics it is reported now (reportError, where
+  // available); in every mode creating an instance still throws until the configuration is fixed.
+  if (getDiagnosticsMode() === 'development') {
+    try {
+      ensureStoredValid();
+    } catch (error) {
+      (globalThis as { reportError?: (e: unknown) => void }).reportError?.(error);
+    }
+  }
 
   return {
     name,

@@ -8,7 +8,7 @@
  * stop; Up/Down move by a day, Left/Right by a week, Home/End to the week's ends,
  * PageUp/PageDown by a month. Values appear in tooltips, the summary, and the table.
  */
-import { addDays, addMonths, dayOfWeek, defineComponentConfig, formatPlainDate, getFirstDayOfWeek, getMessage, registerMessages, validators, type Direction, type PlainDate } from '@absoluteui/core';
+import { addDays, addMonths, dayOfWeek, defineComponentConfig, formatPlainDate, getFirstDayOfWeek, getMessage, registerMessages, validators, type Direction, type PlainDate, assertFactoryArguments } from '@absoluteui/core';
 import { fromEpochDay, isPlainDate, toEpochDay } from '@absoluteui/helpers/date';
 import { fontSize } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase } from '../internal/chart/base.js';
@@ -131,6 +131,7 @@ export class CalendarHeatmap extends FrameChart<CalendarHeatmapOptions, Model> {
 
   /** Render a calendar heatmap into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: CalendarHeatmapOptions): CalendarHeatmap {
+    assertFactoryArguments('CalendarHeatmap', 'host', host, options, true);
     return new CalendarHeatmap(host, options);
   }
 

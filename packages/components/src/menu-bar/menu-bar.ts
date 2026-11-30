@@ -7,7 +7,7 @@
  * in RTL) move to the neighbouring menubar item and open its menu, and hovering
  * another menubar item switches menus.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { createTypeahead, getNextIndex, isPrintableKey } from '@absoluteui/utilities';
 import { Menu } from '../menu/menu.js';
@@ -82,6 +82,7 @@ export class MenuBar {
 
   /** Render a menubar into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: MenuBarOptions): MenuBar {
+    assertFactoryArguments('MenuBar', 'host', host, options, true);
     return new MenuBar(host, options);
   }
 

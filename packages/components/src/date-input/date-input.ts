@@ -34,6 +34,7 @@ import {
   type LocalTimeStatus,
   type PlainDate,
   type PlainDateTime,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { FieldState, markTouched, observePointer, registerControl, renderError, renderLabel, type FormControl } from '../internal/field.js';
 
@@ -191,6 +192,7 @@ export class DateInput implements FormControl {
   readonly #group = new DisposableGroup();
 
   static create(host: HTMLElement, options: DateInputOptions): DateInput {
+    assertFactoryArguments('DateInput', 'host', host, options, true);
     return new DateInput(host, options);
   }
 

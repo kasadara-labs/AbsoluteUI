@@ -149,6 +149,12 @@
             "uniqueItems": true,
             "minItems": 1,
             "maxItems": 16
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Page of one part that is too large for one answer (default 1); the answer names the number of pages."
           }
         }
       },
@@ -289,6 +295,12 @@
             "minLength": 1,
             "maxLength": 128,
             "description": "Only this declaration (class name) of the entry."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000,
+            "description": "Page of one part that is too large for one answer (default 1); the answer names the number of pages."
           }
         }
       },
@@ -592,6 +604,18 @@
             "minLength": 2,
             "maxLength": 200000,
             "description": "The definition as JSON text."
+          },
+          "customWidgetTypes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80,
+              "pattern": "^([a-z][a-z0-9-]{0,31}:)?[a-z][a-z0-9-]{0,47}$"
+            },
+            "uniqueItems": true,
+            "maxItems": 100,
+            "description": "Widget types the application registers itself (registerWidgetType); their options are not checked here."
           }
         }
       },
@@ -599,7 +623,8 @@
         "type": "object",
         "required": [
           "valid",
-          "issues"
+          "issues",
+          "uncheckedWidgets"
         ],
         "properties": {
           "valid": {
@@ -613,6 +638,16 @@
                 "path",
                 "code",
                 "expected"
+              ]
+            }
+          },
+          "uncheckedWidgets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "type"
               ]
             }
           }

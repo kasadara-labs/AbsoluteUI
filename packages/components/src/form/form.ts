@@ -6,7 +6,7 @@
  * Summary with links to each invalid field, tracks dirty/touched state, and
  * resets everything consistently.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { announce } from '@absoluteui/utilities';
 import { ErrorSummary } from '../error-summary/error-summary.js';
 import { findFormControls, getFormControl, type FormControl } from '../internal/field.js';
@@ -116,6 +116,7 @@ export class Form {
   readonly #group = new DisposableGroup();
 
   static create(element: HTMLFormElement, options: FormOptions = {}): Form {
+    assertFactoryArguments('Form', 'element', element, options, true);
     return new Form(element, options);
   }
 

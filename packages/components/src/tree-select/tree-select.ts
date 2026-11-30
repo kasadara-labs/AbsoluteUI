@@ -7,7 +7,7 @@
  * a clear button, validation, and hidden inputs for native form submission. The popup renders
  * in the top layer (Popover API) and is positioned by the shared positioning engine.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Density, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Density, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, autoPosition, openPopover, type PopoverHandle } from '@absoluteui/utilities';
 import { FieldState, markTouched, observePointer, registerControl, renderError, renderLabel, type FormControl } from '../internal/field.js';
@@ -133,6 +133,7 @@ export class TreeSelect implements FormControl {
 
   /** Render a tree select into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: TreeSelectOptions): TreeSelect {
+    assertFactoryArguments('TreeSelect', 'host', host, options, true);
     return new TreeSelect(host, options);
   }
 

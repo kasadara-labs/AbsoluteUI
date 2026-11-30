@@ -5,7 +5,7 @@
  * never leaves the combobox; the active option is conveyed via
  * aria-activedescendant. A hidden input carries the value for native forms.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, releaseNode, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, releaseNode, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { applyVisuallyHidden, autoPosition, createTypeahead, getNextIndex, isPrintableKey, openPopover, type PopoverHandle } from '@absoluteui/utilities';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -124,6 +124,7 @@ export class Select implements FormControl {
 
   /** Render a select into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: SelectOptions): Select {
+    assertFactoryArguments('Select', 'host', host, options, true);
     return new Select(host, options);
   }
 

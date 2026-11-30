@@ -46,6 +46,7 @@ import {
   type RecurrenceFrequency,
   type RecurrenceRule,
   type RecurrenceRuleInit,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { DatePicker } from '../date-picker/date-picker.js';
@@ -256,6 +257,7 @@ export class RecurrencePicker implements FormControl {
   #fromControls = false;
 
   static create(host: HTMLElement, options: RecurrencePickerOptions): RecurrencePicker {
+    assertFactoryArguments('RecurrencePicker', 'host', host, options, true);
     return new RecurrencePicker(host, options);
   }
 

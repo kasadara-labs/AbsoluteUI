@@ -7,8 +7,8 @@ import { BarChart, type BarChartOptions } from '../../bar-chart/bar-chart.js';
 import { BulletChart, type BulletChartOptions } from '../../bullet-chart/bullet-chart.js';
 import { DataTable } from '../../data-table/data-table.js';
 import type { DataTableOptions } from '../../data-table/options.js';
-import type { DataTableColumn, DataTableColumnType } from '../../data-table/model.js';
-import { Gauge, type GaugeBand, type GaugeOptions } from '../../gauge/gauge.js';
+import type { DataTableColumn } from '../../data-table/model.js';
+import { Gauge, type GaugeOptions } from '../../gauge/gauge.js';
 import { LineChart, type LineChartOptions } from '../../line-chart/line-chart.js';
 import { PieChart, type PieChartOptions } from '../../pie-chart/pie-chart.js';
 import { ProgressBar, type ProgressBarOptions } from '../../progress-bar/progress-bar.js';
@@ -18,42 +18,35 @@ import type { ChartSeries } from '../../internal/chart/model.js';
 import type { JsonObject } from '../definition.js';
 import { defaultWidgetRegistry, type WidgetContext, type WidgetData, type WidgetInstance, type WidgetRegistry, type WidgetType } from '../registry.js';
 import { field, OptionReader, rowsOf, toNumber, toText } from './options.js';
+import {
+  BAR_KEYS,
+  BULLET_KEYS,
+  builtInWidgetCatalog,
+  columnSpecs,
+  gaugeBands,
+  GAUGE_KEYS,
+  kpiDeltaFormat,
+  KPI_KEYS,
+  LINE_KEYS,
+  LIST_KEYS,
+  PIE_KEYS,
+  PROGRESS_KEYS,
+  PROGRESS_TONES,
+  readThresholds,
+  seriesSpec,
+  SPARK_KEYS,
+  TABLE_KEYS,
+  type ColumnSpec,
+  type SeriesSpec,
+  type Threshold,
+  type Tone,
+} from './checks.js';
 
-type Color = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
-const TONES = ['neutral', 'info', 'success', 'warning', 'danger'] as const;
-type Tone = (typeof TONES)[number];
-
-/* ------------------------------------------------------------------ thresholds (S5) */
-
-interface Threshold {
-  readonly above?: number;
-  readonly below?: number;
-  readonly tone: Tone;
-}
-
-function readThresholds(r: OptionReader): Threshold[] | undefined {
-  return r.list(
-    'thresholds',
-    (t) => {
-      const tone = t.oneOf('tone', TONES);
-      const above = t.number('above');
-      const below = t.number('below');
-      if (tone === undefined) {
-        if (t.raw('tone') === undefined) t.issues.push({ path: '/tone', expected: `one of: ${TONES.join(', ')}` });
-        return undefined;
-      }
-      if (above === undefined && below === undefined) {
-        t.issues.push({ path: '/above', expected: 'above or below' });
-        return undefined;
-      }
-      const out: { above?: number; below?: number; tone: Tone } = { tone };
-      if (above !== undefined) out.above = above;
-      if (below !== undefined) out.below = below;
-      return out;
-    },
-    ['above', 'below', 'tone'],
-    10,
-  );
+/** The catalog fields and option check of a built-in type (one source with the DOM-free checks). */
+function contract(name: string): Omit<WidgetType, 'create'> {
+  const c = builtInWidgetCatalog[name];
+  if (c === undefined) throw new Error(`Unknown built-in widget ${name}`);
+  return { label: c.label, description: c.description, category: c.category, defaultSize: c.defaultSize, inputs: c.inputs, optionFields: c.optionFields, checkOptions: c.checkOptions };
 }
 
 /** The first matching threshold wins: `above` is exclusive, `below` is exclusive. */
@@ -137,23 +130,7 @@ function lazy<O extends object>(context: WidgetContext, className: string, creat
   };
 }
 
-function seriesSpec(r: OptionReader): { field: string; label: string; color?: Color }[] | undefined {
-  return r.list(
-    'series',
-    (s) => {
-      const f = s.string('field', 128, true);
-      const label = s.string('label', 200) ?? f;
-      const color = s.color('color');
-      if (f === undefined || label === undefined) return undefined;
-      return color === undefined ? { field: f, label } : { field: f, label, color };
-    },
-    ['field', 'label', 'color'],
-    8,
-    true,
-  );
-}
-
-function seriesFrom(rows: readonly Readonly<Record<string, unknown>>[], spec: readonly { field: string; label: string; color?: Color }[]): ChartSeries[] {
+function seriesFrom(rows: readonly Readonly<Record<string, unknown>>[], spec: readonly SeriesSpec[]): ChartSeries[] {
   return spec.map((s, i) => {
     const out: ChartSeries = { id: `s${String(i)}-${s.field}`, label: s.label, values: rows.map((row) => toNumber(field(row, s.field))) };
     if (s.color !== undefined) out.color = s.color;
@@ -167,32 +144,9 @@ function withFormat<T extends object>(target: T, format: Intl.NumberFormatOption
 
 /* ------------------------------------------------------------------ KPI */
 
-const KPI_KEYS = ['format', 'comparisonLabel', 'description', 'trendColor', 'thresholds', 'deltaMode'];
 
 export const kpiWidget: WidgetType = {
-  label: 'KPI',
-  description: 'One number with change and trend (Stat Card).',
-  category: 'Metrics',
-  defaultSize: { w: 3, h: 2 },
-  inputs: [
-    { name: 'value', label: 'Value', kind: 'number', required: true },
-    { name: 'previous', label: 'Previous value', kind: 'number' },
-    { name: 'delta', label: 'Change', kind: 'number' },
-    { name: 'trend', label: 'Trend values', kind: 'numbers' },
-  ],
-  optionFields: [
-    { name: 'comparisonLabel', label: 'Comparison label', kind: 'text' },
-    { name: 'description', label: 'Description', kind: 'text' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, KPI_KEYS);
-    r.format();
-    r.string('comparisonLabel');
-    r.string('description', 500);
-    r.color('trendColor');
-    readThresholds(r);
-    return r.issues;
-  },
+  ...contract('kpi'),
   create(context) {
     return lazy(context, 'aui-dashboard-kpi', (h, o: StatCardOptions) => StatCard.create(h, o), (d) => {
       const r = new OptionReader(d.options, KPI_KEYS);
@@ -214,6 +168,8 @@ export const kpiWidget: WidgetType = {
       if (description) o.description = description;
       const color = r.color('trendColor');
       if (color) o.trendColor = color;
+      const deltaFormat = kpiDeltaFormat(r);
+      if (deltaFormat) o.deltaFormat = deltaFormat;
       return o;
     });
   },
@@ -221,28 +177,9 @@ export const kpiWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ line and bar */
 
-const LINE_KEYS = ['x', 'series', 'area', 'format', 'hideLabel'];
 
 export const lineChartWidget: WidgetType = {
-  label: 'Line chart',
-  description: 'Trends over a category or time field.',
-  category: 'Charts',
-  defaultSize: { w: 6, h: 4 },
-  inputs: [{ name: 'rows', label: 'Rows', kind: 'rows' }],
-  optionFields: [
-    { name: 'x', label: 'X field', kind: 'field' },
-    { name: 'series', label: 'Value fields', kind: 'fields' },
-    { name: 'area', label: 'Area', kind: 'boolean' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, LINE_KEYS);
-    r.string('x', 128, true);
-    seriesSpec(r);
-    r.boolean('area');
-    r.boolean('hideLabel');
-    r.format();
-    return r.issues;
-  },
+  ...contract('line-chart'),
   create(context) {
     return lazy(context, 'aui-dashboard-chart', (h, o: LineChartOptions) => LineChart.create(h, o), (d) => {
       const r = new OptionReader(d.options, LINE_KEYS);
@@ -253,30 +190,9 @@ export const lineChartWidget: WidgetType = {
   },
 };
 
-const BAR_KEYS = ['category', 'series', 'orientation', 'layout', 'format', 'hideLabel'];
 
 export const barChartWidget: WidgetType = {
-  label: 'Bar chart',
-  description: 'Compare values across categories.',
-  category: 'Charts',
-  defaultSize: { w: 6, h: 4 },
-  inputs: [{ name: 'rows', label: 'Rows', kind: 'rows' }],
-  optionFields: [
-    { name: 'category', label: 'Category field', kind: 'field' },
-    { name: 'series', label: 'Value fields', kind: 'fields' },
-    { name: 'orientation', label: 'Orientation', kind: 'enum', values: ['vertical', 'horizontal'] },
-    { name: 'layout', label: 'Layout', kind: 'enum', values: ['grouped', 'stacked'] },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, BAR_KEYS);
-    r.string('category', 128, true);
-    seriesSpec(r);
-    r.oneOf('orientation', ['vertical', 'horizontal'] as const);
-    r.oneOf('layout', ['grouped', 'stacked'] as const);
-    r.boolean('hideLabel');
-    r.format();
-    return r.issues;
-  },
+  ...contract('bar-chart'),
   create(context) {
     return lazy(context, 'aui-dashboard-chart', (h, o: BarChartOptions) => BarChart.create(h, o), (d) => {
       const r = new OptionReader(d.options, BAR_KEYS);
@@ -299,28 +215,9 @@ export const barChartWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ pie */
 
-const PIE_KEYS = ['label', 'value', 'donut', 'format', 'hideLabel'];
 
 export const pieChartWidget: WidgetType = {
-  label: 'Pie chart',
-  description: 'Parts of a whole.',
-  category: 'Charts',
-  defaultSize: { w: 4, h: 4 },
-  inputs: [{ name: 'rows', label: 'Rows', kind: 'rows' }],
-  optionFields: [
-    { name: 'label', label: 'Label field', kind: 'field' },
-    { name: 'value', label: 'Value field', kind: 'field' },
-    { name: 'donut', label: 'Donut', kind: 'boolean' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, PIE_KEYS);
-    r.string('label', 128, true);
-    r.string('value', 128, true);
-    r.boolean('donut');
-    r.boolean('hideLabel');
-    r.format();
-    return r.issues;
-  },
+  ...contract('pie-chart'),
   create(context) {
     return lazy(context, 'aui-dashboard-chart', (h, o: PieChartOptions) => PieChart.create(h, o), (d) => {
       const r = new OptionReader(d.options, PIE_KEYS);
@@ -334,47 +231,9 @@ export const pieChartWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ gauge */
 
-const GAUGE_KEYS = ['min', 'max', 'target', 'bands', 'format', 'hideLabel'];
-
-function gaugeBands(r: OptionReader): GaugeBand[] | undefined {
-  return r.list(
-    'bands',
-    (b) => {
-      const to = b.number('to', true);
-      const label = b.string('label', 100, true);
-      const color = b.color('color');
-      if (to === undefined || label === undefined) return undefined;
-      const band: GaugeBand = { to, label };
-      if (color !== undefined) band.color = color;
-      return band;
-    },
-    ['to', 'label', 'color'],
-    8,
-  );
-}
 
 export const gaugeWidget: WidgetType = {
-  label: 'Gauge',
-  description: 'One value on a scale with bands and a target.',
-  category: 'Metrics',
-  defaultSize: { w: 3, h: 3 },
-  inputs: [{ name: 'value', label: 'Value', kind: 'number', required: true }],
-  optionFields: [
-    { name: 'min', label: 'Minimum', kind: 'number' },
-    { name: 'max', label: 'Maximum', kind: 'number' },
-    { name: 'target', label: 'Target', kind: 'number' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, GAUGE_KEYS);
-    const min = r.number('min');
-    const max = r.number('max');
-    if (min !== undefined && max !== undefined && min >= max) r.issues.push({ path: '/max', expected: 'max greater than min' });
-    r.number('target');
-    gaugeBands(r);
-    r.boolean('hideLabel');
-    r.format();
-    return r.issues;
-  },
+  ...contract('gauge'),
   create(context) {
     return lazy(context, 'aui-dashboard-gauge', (h, o: GaugeOptions) => Gauge.create(h, o), (d) => {
       const r = new OptionReader(d.options, GAUGE_KEYS);
@@ -396,29 +255,9 @@ export const gaugeWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ sparkline */
 
-const SPARK_KEYS = ['field', 'variant', 'color', 'format'];
 
 export const sparklineWidget: WidgetType = {
-  label: 'Sparkline',
-  description: 'A compact trend line or bars.',
-  category: 'Metrics',
-  defaultSize: { w: 3, h: 2 },
-  inputs: [
-    { name: 'values', label: 'Values', kind: 'numbers' },
-    { name: 'rows', label: 'Rows', kind: 'rows' },
-  ],
-  optionFields: [
-    { name: 'field', label: 'Value field (with rows)', kind: 'field' },
-    { name: 'variant', label: 'Variant', kind: 'enum', values: ['line', 'bar'] },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, SPARK_KEYS);
-    r.string('field', 128);
-    r.oneOf('variant', ['line', 'bar'] as const);
-    r.color('color');
-    r.format();
-    return r.issues;
-  },
+  ...contract('sparkline'),
   create(context) {
     return lazy(context, 'aui-dashboard-sparkline', (h, o: SparklineOptions) => Sparkline.create(h, o), (d) => {
       const r = new OptionReader(d.options, SPARK_KEYS);
@@ -437,28 +276,9 @@ export const sparklineWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ bullet */
 
-const BULLET_KEYS = ['label', 'value', 'target', 'format', 'hideLabel'];
 
 export const bulletChartWidget: WidgetType = {
-  label: 'Bullet chart',
-  description: 'Measures against targets.',
-  category: 'Charts',
-  defaultSize: { w: 6, h: 3 },
-  inputs: [{ name: 'rows', label: 'Rows', kind: 'rows' }],
-  optionFields: [
-    { name: 'label', label: 'Label field', kind: 'field' },
-    { name: 'value', label: 'Value field', kind: 'field' },
-    { name: 'target', label: 'Target field', kind: 'field' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, BULLET_KEYS);
-    r.string('label', 128, true);
-    r.string('value', 128, true);
-    r.string('target', 128);
-    r.boolean('hideLabel');
-    r.format();
-    return r.issues;
-  },
+  ...contract('bullet-chart'),
   create(context) {
     return lazy(context, 'aui-dashboard-chart', (h, o: BulletChartOptions) => BulletChart.create(h, o), (d) => {
       const r = new OptionReader(d.options, BULLET_KEYS);
@@ -483,57 +303,10 @@ export const bulletChartWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ table */
 
-const TABLE_KEYS = ['columns', 'pageSize', 'searchable', 'selectable'];
-const COLUMN_TYPES = ['text', 'number', 'currency', 'date', 'datetime', 'boolean'] as const;
-
-interface ColumnSpec {
-  field: string;
-  header: string;
-  type?: DataTableColumnType;
-  currency?: string;
-}
-
-function columnSpecs(r: OptionReader): ColumnSpec[] | undefined {
-  return r.list(
-    'columns',
-    (c) => {
-      const f = c.string('field', 128, true);
-      const header = c.string('header', 200) ?? f;
-      const type = c.oneOf('type', COLUMN_TYPES);
-      const currency = c.string('currency', 3);
-      if (currency !== undefined && !/^[A-Z]{3}$/.test(currency)) c.issues.push({ path: '/currency', expected: 'ISO 4217 code such as EUR' });
-      if (f === undefined || header === undefined) return undefined;
-      const spec: ColumnSpec = { field: f, header };
-      if (type) spec.type = type;
-      if (currency) spec.currency = currency;
-      return spec;
-    },
-    ['field', 'header', 'type', 'currency'],
-    30,
-  );
-}
-
 type TableRow = Readonly<Record<string, unknown>>;
 
 export const tableWidget: WidgetType = {
-  label: 'Table',
-  description: 'Rows and columns with sorting and paging (Data Table).',
-  category: 'Data',
-  defaultSize: { w: 6, h: 5 },
-  inputs: [{ name: 'rows', label: 'Rows', kind: 'rows' }],
-  optionFields: [
-    { name: 'columns', label: 'Columns', kind: 'fields' },
-    { name: 'searchable', label: 'Search box', kind: 'boolean' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, TABLE_KEYS);
-    columnSpecs(r);
-    const size = r.number('pageSize');
-    if (size !== undefined && (!Number.isInteger(size) || size < 5 || size > 200)) r.issues.push({ path: '/pageSize', expected: 'integer from 5 to 200' });
-    r.boolean('searchable');
-    r.boolean('selectable');
-    return r.issues;
-  },
+  ...contract('table'),
   create(context) {
     const ids = new WeakMap<object, string>();
     let rows: readonly TableRow[] = [];
@@ -581,26 +354,9 @@ export const tableWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ list */
 
-const LIST_KEYS = ['label', 'value', 'format', 'selectable'];
 
 export const listWidget: WidgetType = {
-  label: 'List',
-  description: 'Ranked label and value pairs.',
-  category: 'Data',
-  defaultSize: { w: 3, h: 4 },
-  inputs: [{ name: 'rows', label: 'Rows', kind: 'rows' }],
-  optionFields: [
-    { name: 'label', label: 'Label field', kind: 'field' },
-    { name: 'value', label: 'Value field', kind: 'field' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, LIST_KEYS);
-    r.string('label', 128, true);
-    r.string('value', 128);
-    r.format();
-    r.boolean('selectable');
-    return r.issues;
-  },
+  ...contract('list'),
   create(context) {
     return {
       update(d) {
@@ -645,29 +401,9 @@ export const listWidget: WidgetType = {
 
 /* ------------------------------------------------------------------ progress */
 
-const PROGRESS_KEYS = ['min', 'max', 'tone', 'description', 'thresholds'];
-const PROGRESS_TONES = ['default', 'success', 'warning', 'error'] as const;
 
 export const progressWidget: WidgetType = {
-  label: 'Progress',
-  description: 'Progress toward a goal (Progress Bar).',
-  category: 'Metrics',
-  defaultSize: { w: 3, h: 2 },
-  inputs: [{ name: 'value', label: 'Value', kind: 'number', required: true }],
-  optionFields: [
-    { name: 'max', label: 'Goal', kind: 'number' },
-    { name: 'description', label: 'Description', kind: 'text' },
-  ],
-  checkOptions(options) {
-    const r = new OptionReader(options, PROGRESS_KEYS);
-    const min = r.number('min');
-    const max = r.number('max');
-    if (min !== undefined && max !== undefined && min >= max) r.issues.push({ path: '/max', expected: 'max greater than min' });
-    r.oneOf('tone', PROGRESS_TONES);
-    r.string('description', 500);
-    readThresholds(r);
-    return r.issues;
-  },
+  ...contract('progress'),
   create(context) {
     return lazy(context, 'aui-dashboard-progress', (h, o: ProgressBarOptions) => ProgressBar.create(h, o), (d) => {
       const r = new OptionReader(d.options, PROGRESS_KEYS);
@@ -688,16 +424,7 @@ export const progressWidget: WidgetType = {
 /* ------------------------------------------------------------------ text */
 
 export const textWidget: WidgetType = {
-  label: 'Text',
-  description: 'Plain text notes (no HTML).',
-  category: 'Content',
-  defaultSize: { w: 4, h: 2 },
-  optionFields: [{ name: 'text', label: 'Text', kind: 'text' }],
-  checkOptions(options) {
-    const r = new OptionReader(options, ['text']);
-    r.string('text', 2000, true);
-    return r.issues;
-  },
+  ...contract('text'),
   create(context) {
     return {
       update(d) {

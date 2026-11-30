@@ -1,6 +1,6 @@
 {
   "name": "@absoluteui/services",
-  "version": "0.13.2",
+  "version": "0.13.3",
   "private": true,
   "description": "AbsoluteUI services: storage, HTTP, files, downloads, ZIP, clipboard, environment, crypto, and logging for the browser.",
   "type": "module",
@@ -79,6 +79,6 @@
     "./package.json": "./package.json"
   },
   "dependencies": {
-    "@absoluteui/helpers": "0.13.2"
+    "@absoluteui/helpers": "0.13.3"
   }
 }

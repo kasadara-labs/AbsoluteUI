@@ -7,7 +7,7 @@
  * relative to the pad size, so the signature survives resizes. A Form control: validates,
  * serializes (a PNG or SVG data URL), and resets with Form.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, observeResize } from '@absoluteui/utilities';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -196,6 +196,7 @@ export class SignaturePad implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: SignaturePadOptions): SignaturePad {
+    assertFactoryArguments('SignaturePad', 'host', host, options, true);
     return new SignaturePad(host, options);
   }
 

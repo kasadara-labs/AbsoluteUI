@@ -4,7 +4,7 @@
  * (GOV.UK error summary pattern). The summary receives focus when shown, so
  * screen readers announce its heading and contents once, without a live region.
  */
-import { configurationError, createId, defineComponentConfig, emit, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, emit, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 
 export type HeadingLevel = 2 | 3 | 4;
@@ -74,6 +74,7 @@ export class ErrorSummary {
 
   /** Render into `host` (children are replaced). Hidden until `show()`. */
   static create(host: HTMLElement, options: ErrorSummaryOptions = {}): ErrorSummary {
+    assertFactoryArguments('ErrorSummary', 'host', host, options, true);
     return new ErrorSummary(host, options);
   }
 

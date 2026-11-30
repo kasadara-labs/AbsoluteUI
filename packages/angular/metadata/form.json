@@ -86,7 +86,7 @@
           "name": "submitted",
           "payload": "FormSubmitDetail",
           "event": "aui-submit",
-          "description": "Valid submission: values and the abort signal of the submit."
+          "description": "Valid submission: `{ values }` (FormSubmitDetail), the validated form values. It carries no abort signal."
         },
         {
           "name": "invalidSubmit",

@@ -8,7 +8,7 @@
  * clickable while there is exactly one tab stop and the announced name is just
  * the title.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, validators, assertFactoryArguments } from '@absoluteui/core';
 import { AppliedStyles } from '../layout/applied.js';
 import { isSafeHref } from '../typography/href.js';
 
@@ -150,6 +150,7 @@ export class Card {
 
   /** Render a card into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: CardOptions = {}): Card {
+    assertFactoryArguments('Card', 'host', host, options, true);
     return new Card(host, options);
   }
 

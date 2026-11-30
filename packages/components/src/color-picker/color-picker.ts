@@ -8,7 +8,7 @@
  * A Form control: it validates, serializes, and resets with Form, and native forms receive a
  * hidden input with the hex value.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, autoPosition, openPopover, type PopoverHandle } from '@absoluteui/utilities';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -181,6 +181,7 @@ export class ColorPicker implements FormControl {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: ColorPickerOptions): ColorPicker {
+    assertFactoryArguments('ColorPicker', 'host', host, options, true);
     return new ColorPicker(host, options);
   }
 

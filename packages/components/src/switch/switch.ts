@@ -5,7 +5,7 @@
  * decorative sibling whose position (not only its color) shows the state.
  * Switches have no required state: validity is valid unless a custom error is set.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, createId } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, createId, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
 import { resolveValidity, VALID, type FieldValidity, type Outcome } from '../internal/validation.js';
@@ -66,6 +66,7 @@ export class Switch implements FormControl {
 
   /** Render a switch into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: SwitchOptions): Switch {
+    assertFactoryArguments('Switch', 'host', host, options, true);
     return new Switch(host, options);
   }
 

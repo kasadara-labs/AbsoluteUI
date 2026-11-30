@@ -5,7 +5,7 @@
  * Constraint validation runs in the shared validation engine so every browser
  * reports the same localized messages.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, createId, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, createId, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 import { counterText, FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -107,6 +107,7 @@ export class TextInput implements FormControl {
 
   /** Render a text input into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: TextInputOptions): TextInput {
+    assertFactoryArguments('TextInput', 'host', host, options, true);
     return new TextInput(host, options);
   }
 

@@ -88,7 +88,7 @@
       },
       "limitations": [
         "Loading state blocks activation through a capture-phase click listener; consumer listeners added with capture on the same element before enhancement still run.",
-        "Icon-only buttons without text require `label`, aria-label or aria-labelledby; otherwise construction throws BUTTON_ICON_ONLY_LABEL."
+        "Icon-only buttons without text require a non-blank `label`, aria-label or aria-labelledby; otherwise construction throws BUTTON_ICON_ONLY_LABEL. In development diagnostics a button with no name at all is reported as BUTTON_NAME."
       ]
     },
     {
@@ -176,7 +176,7 @@
       },
       "limitations": [
         "Loading state blocks activation through a capture-phase click listener; consumer listeners added with capture on the same element before enhancement still run.",
-        "Icon-only buttons without text require `label`, aria-label or aria-labelledby; otherwise construction throws BUTTON_ICON_ONLY_LABEL."
+        "Icon-only buttons without text require a non-blank `label`, aria-label or aria-labelledby; otherwise construction throws BUTTON_ICON_ONLY_LABEL. In development diagnostics a button with no name at all is reported as BUTTON_NAME."
       ]
     }
   ],

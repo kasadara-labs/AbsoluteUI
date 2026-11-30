@@ -24,6 +24,7 @@ import {
   type Direction,
   type Disposer,
   releaseNode,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon } from '@absoluteui/icons';
 import { announce, matchesHotkey, trackPointerDrag, type DragMove, type PointerDrag } from '@absoluteui/utilities';
@@ -288,6 +289,7 @@ export class Kanban {
   #frame = 0;
 
   static create(host: HTMLElement, options: KanbanOptions): Kanban {
+    assertFactoryArguments('Kanban', 'host', host, options, true);
     return new Kanban(host, options);
   }
 

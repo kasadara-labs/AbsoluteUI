@@ -11,7 +11,7 @@
  * so 10,000+ visible nodes cost only the rendered window. The focused node always stays
  * rendered. Rows are positioned through CSS custom properties (CSP-safe).
  */
-import { configurationError, createId, defineComponentConfig, emit, formatNumber, getMessage, registerMessages, validators, DisposableGroup, type Density } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, emit, formatNumber, getMessage, registerMessages, validators, DisposableGroup, type Density, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, createTypeahead, isPrintableKey, observeResize, trackPointerDrag, type PointerDrag } from '@absoluteui/utilities';
 import { findSubstring, foldText, highlightText, type MatchRange } from '../internal/highlight.js';
@@ -256,6 +256,7 @@ export class TreeView {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: TreeViewOptions): TreeView {
+    assertFactoryArguments('TreeView', 'host', host, options, true);
     return new TreeView(host, options);
   }
 

@@ -7,7 +7,7 @@
  * never by color alone (WCAG 1.4.1). Keyboard, tooltips, summary, and the data
  * table follow the shared chart model. No animation.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawBaseline, drawCategoryLabels, drawValueAxis, fontSize, textWidth, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase } from '../internal/chart/base.js';
 import { assertValueAxis, plotRect, plotVertical, valueAxisWidth, valueTicks, type ValueAxisInput } from '../internal/chart/cartesian.js';
@@ -146,6 +146,7 @@ export class WaterfallChart extends FrameChart<WaterfallChartOptions, Model> {
 
   /** Render a waterfall chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: WaterfallChartOptions): WaterfallChart {
+    assertFactoryArguments('WaterfallChart', 'host', host, options, true);
     return new WaterfallChart(host, options);
   }
 

@@ -57,6 +57,24 @@ getComputedStyle(document.documentElement).getPropertyValue('--aui-button-radius
 
 Registered themes are applied as constructable stylesheets, so they work under a strict Content Security Policy.
 
+### How do I create my own theme?
+
+A theme definition carries the complete token map: every name in `requiredTokenNames`, not only the tokens you change. A partial map passes the type check but `registerTheme` rejects it with THEME_INVALID. Start from a built-in theme and override, or derive a light, dark, and high-contrast family from your brand colors.
+
+```ts
+import { absoluteDefault, applyTheme, registerTheme, requiredTokenNames } from '@absoluteui/theme';
+import { deriveFamily, familyToThemes } from '@absoluteui/theme/designer';
+
+registerTheme({ ...absoluteDefault, name: 'acme', tokens: { 'color-primary': '#7c3aed' } }); // => throws THEME_INVALID
+registerTheme({ ...absoluteDefault, name: 'acme', tokens: { ...absoluteDefault.tokens, 'color-primary': '#7c3aed' } });
+const family = familyToThemes(deriveFamily({ name: 'workforce', seeds: { primary: '#0f766e' } }));
+family.map((theme) => registerTheme(theme).name); // => ['workforce', 'workforce-dark', 'workforce-high-contrast']
+Object.keys(family[0]?.tokens ?? {}).length >= requiredTokenNames.length; // => true
+applyTheme('workforce-dark');
+```
+
+Token checks cover completeness and safe values only. Check the contrast of your colors (next section) or with the Theme Designer, which also reports accessibility per mode.
+
 ### How do I check the contrast of my own color pair?
 
 `contrastRatio` measures two parsed colors; compare it with `WCAG_AA_MINIMUM` and ask `suggestForeground` for the nearest passing color. `evaluateThemeContrast` runs the same check over every pair a theme declares.

@@ -6,7 +6,7 @@
  * announcements. AbsoluteUI is not an authentication provider: this is an input,
  * and credential handling stays with the application and its server.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, setText, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -114,6 +114,7 @@ export class PasswordInput implements FormControl {
 
   /** Render a password field into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: PasswordInputOptions): PasswordInput {
+    assertFactoryArguments('PasswordInput', 'host', host, options, true);
     return new PasswordInput(host, options);
   }
 

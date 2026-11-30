@@ -27,6 +27,7 @@ import {
   releaseNode,
   validators,
   type Direction,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, matchesHotkey, observeResize, trackPointerDrag, type DragMove, type PointerDrag } from '@absoluteui/utilities';
@@ -384,6 +385,7 @@ export class Diagram {
   #font = { px: 14, family: 'sans-serif' };
 
   static create(host: HTMLElement, options: DiagramOptions): Diagram {
+    assertFactoryArguments('Diagram', 'host', host, options, true);
     return new Diagram(host, options);
   }
 

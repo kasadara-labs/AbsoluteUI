@@ -6,7 +6,7 @@
  * Panels are labelled regions only when there are six items or fewer, to avoid
  * landmark proliferation (APG guidance).
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { focusElement, getNextIndex } from '@absoluteui/utilities';
 
@@ -87,6 +87,7 @@ export class Accordion {
 
   /** Render an accordion into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: AccordionOptions): Accordion {
+    assertFactoryArguments('Accordion', 'host', host, options, true);
     return new Accordion(host, options);
   }
 

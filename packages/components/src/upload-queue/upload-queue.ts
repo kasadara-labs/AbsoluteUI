@@ -7,7 +7,7 @@
  * network request itself. Optional image previews use object URLs, revoked when
  * the item is removed or the queue is destroyed.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 import { formatFileSize } from '../internal/files.js';
@@ -192,6 +192,7 @@ export class UploadQueue {
 
   /** Render an upload queue into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: UploadQueueOptions): UploadQueue {
+    assertFactoryArguments('UploadQueue', 'host', host, options, true);
     return new UploadQueue(host, options);
   }
 

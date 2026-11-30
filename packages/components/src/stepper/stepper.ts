@@ -8,7 +8,7 @@
  * drive its own panels from `aui-change`. Step status (complete, error) is data owned
  * by the consumer; the stepper never infers completion.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { isPlainClick, isSafeHref } from '../internal/href.js';
 
@@ -107,6 +107,7 @@ export class Stepper {
 
   /** Render a stepper into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: StepperOptions): Stepper {
+    assertFactoryArguments('Stepper', 'host', host, options, true);
     return new Stepper(host, options);
   }
 

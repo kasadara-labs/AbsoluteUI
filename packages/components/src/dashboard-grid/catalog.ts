@@ -6,7 +6,7 @@
  * application veto or render the content; `create` renders it for vanilla use.
  * A separate class: grids without a catalog do not ship it.
  */
-import { configurationError, DisposableGroup, emit, getCommonConfig, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, DisposableGroup, emit, getCommonConfig, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { trackPointerDrag } from '@absoluteui/utilities';
 import type { DashboardGrid } from './dashboard-grid.js';
@@ -60,6 +60,7 @@ export class DashboardCatalog {
 
   /** Render a catalog into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: DashboardCatalogOptions): DashboardCatalog {
+    assertFactoryArguments('DashboardCatalog', 'host', host, options, true);
     return new DashboardCatalog(host, options);
   }
 

@@ -7,10 +7,29 @@ import type { ToolDefinition } from '../surface.js';
 import { ToolInputError } from '../surface.js';
 import type { AngularEntry, ApiModule, ComponentEntry, Content, GuideEntry } from '../content/types.js';
 import { SEARCH_KINDS, type SearchIndex, type SearchKind } from '../content/search.js';
-import { RESULT_BUDGET, firstSentence, fit, markdownSections, optionalString, requiredString, size, stringList, toJson, unknown } from './util.js';
+import { RESULT_BUDGET, firstSentence, fit, markdownSections, optionalString, paginate, requiredString, size, stringList, toJson, unknown } from './util.js';
 
 const NAME = { type: 'string', minLength: 1, maxLength: 128 } as const;
 const OBJECT_OUT = (required: readonly string[]): JsonObject => ({ type: 'object', required: [...required] });
+const PAGE = { type: 'integer', minimum: 1, maximum: 1000, description: 'Page of one part that is too large for one answer (default 1); the answer names the number of pages.' } as const;
+
+function pageArg(args: JsonObject): number | undefined {
+  const v = args.page;
+  if (v === undefined) return undefined;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > 1000) throw new ToolInputError('page must be an integer from 1 to 1000.');
+  return v;
+}
+
+/** One page of a single part (GitHub issue #3), with where the next page is. */
+function pagedPart(key: string, value: JsonValue, page: number, budget: number): { included: JsonObject; pagination: JsonObject } {
+  const pages = paginate(value, budget);
+  const part = pages[page - 1];
+  if (part === undefined) throw new ToolInputError(`page ${String(page)} is out of range: "${key}" has ${String(pages.length)} page${pages.length === 1 ? '' : 's'}.`);
+  const pagination: Record<string, JsonValue> = { part: key, page, pages: pages.length };
+  if (pages.length > 1) pagination.note = 'Each page has the shape of the whole part; concatenate its arrays (and strings) in page order.';
+  if (page < pages.length) pagination.nextPage = page + 1;
+  return { included: { [key]: part }, pagination };
+}
 
 export const COMPONENT_SECTIONS = ['overview', 'highlights', 'options', 'methods', 'events', 'properties', 'keyboard', 'accessibility', 'behavior', 'performance', 'tokens', 'css', 'security', 'limitations', 'usage', 'typescript'] as const;
 type ComponentSection = (typeof COMPONENT_SECTIONS)[number];
@@ -151,7 +170,7 @@ export function docTools(content: Content, index: SearchIndex): ToolDefinition[]
   const getComponent: ToolDefinition = {
     name: 'get_component',
     title: 'Get a component reference',
-    description: 'The reference of one component: overview, options, methods, events, properties, keyboard, accessibility, behavior, performance, tokens, CSS hooks, security, limitations, usage, and TypeScript definitions. Defaults to overview, options, and events. Parts that do not fit one answer are listed in "omitted"; ask for them by name.',
+    description: 'The reference of one component: overview, options, methods, events, properties, keyboard, accessibility, behavior, performance, tokens, CSS hooks, security, limitations, usage, and TypeScript definitions. Defaults to overview, options, and events. Parts that do not fit one answer are listed in "omitted"; ask for them by name. A single section too large for one answer (such as the Data Grid options) comes in pages: ask for that section alone and follow "pagination".',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
@@ -159,6 +178,7 @@ export function docTools(content: Content, index: SearchIndex): ToolDefinition[]
       properties: {
         name: { ...NAME, description: 'Component name, such as "date-picker" (add-on entry points such as "data-grid-export" also work).' },
         sections: { type: 'array', items: { enum: [...COMPONENT_SECTIONS] }, uniqueItems: true, minItems: 1, maxItems: COMPONENT_SECTIONS.length },
+        page: PAGE,
       },
     },
     outputSchema: OBJECT_OUT(['name', 'docUrl']),
@@ -174,7 +194,17 @@ export function docTools(content: Content, index: SearchIndex): ToolDefinition[]
         return { name: addon.name, import: addon.import, summary: addon.summary, docUrl: addon.docUrl, sections: included, omitted };
       }
       const wanted = (stringList(args, 'sections') ?? DEFAULT_SECTIONS) as readonly ComponentSection[];
-      const { included, omitted } = fit(wanted.map((key): [string, JsonValue] => [key, componentSection(content, c, key)]), RESULT_BUDGET - 600, tooLarge(c.docUrl));
+      const page = pageArg(args);
+      const only = wanted.length === 1 ? wanted[0] : undefined;
+      if (page !== undefined && only === undefined) throw new ToolInputError('page needs exactly one section in "sections".');
+      if (only !== undefined) {
+        const value = componentSection(content, c, only);
+        if (page !== undefined || size(value) > RESULT_BUDGET - 800) {
+          const paged = pagedPart(only, value, page ?? 1, RESULT_BUDGET - 800);
+          return { name: c.name, displayName: c.displayName, docUrl: c.docUrl, version: content.version, sections: paged.included, omitted: [], pagination: paged.pagination, available: [...COMPONENT_SECTIONS] };
+        }
+      }
+      const { included, omitted } = fit(wanted.map((key): [string, JsonValue] => [key, componentSection(content, c, key)]), RESULT_BUDGET - 600, (key) => ({ truncated: true, message: `The "${key}" section is too large for one answer: ask for it alone (sections: ["${key}"]) and it comes in pages.`, docUrl: c.docUrl }));
       return { name: c.name, displayName: c.displayName, docUrl: c.docUrl, version: content.version, sections: included, omitted, available: [...COMPONENT_SECTIONS] };
     },
   };
@@ -245,8 +275,14 @@ export function docTools(content: Content, index: SearchIndex): ToolDefinition[]
       const hasModules = all.some((m) => m.module !== null && all.every((x) => x.module !== null));
       let candidates: readonly ApiModule[];
       if (moduleName !== undefined) {
-        const found = all.find((m) => m.module === moduleName);
-        if (!found) return unknown(`module of @absoluteui/${pkg}`, moduleName, all.map((m) => m.module ?? 'index'));
+        // "index" (or "." / "/") names the package root (GitHub issue #14); suggestions list only real names.
+        const root = moduleName === 'index' || moduleName === '.' || moduleName === '/';
+        const found = all.find((m) => m.module === moduleName) ?? (root ? all.find((m) => m.module === null) : undefined);
+        if (!found) {
+          const named = all.flatMap((m) => (m.module === null ? [] : [m.module]));
+          const rootHint = all.some((m) => m.module === null) ? `Omit "module" for @absoluteui/${pkg} itself.` : `@absoluteui/${pkg} has no root module; use one of: ${named.join(', ')}.`;
+          return unknown(`module of @absoluteui/${pkg}`, moduleName, named, rootHint);
+        }
         candidates = [found];
       } else if (hasModules && symbol === undefined) {
         return { package: pkg, preview: all.some((m) => m.preview), modules: all.map((m) => ({ module: m.module, ...(apiSummary(m) as JsonObject) })) };
@@ -278,8 +314,8 @@ export function docTools(content: Content, index: SearchIndex): ToolDefinition[]
   const getAngular: ToolDefinition = {
     name: 'get_angular',
     title: 'Get an Angular binding',
-    description: 'An @absoluteui/angular entry point: selector, inputs, models, outputs, forms integration, templates, and its Angular example. Accepts the entry ("select"), the selector ("aui-select"), or the class ("AuiSelect").',
-    inputSchema: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: NAME, declaration: { type: 'string', minLength: 1, maxLength: 128, description: 'Only this declaration (class name) of the entry.' } } },
+    description: 'An @absoluteui/angular entry point: selector, inputs, models, outputs, forms integration, templates, and its Angular example. Accepts the entry ("select"), the selector ("aui-select"), or the class ("AuiSelect"). With "declaration", that declaration comes first; one too large for one answer (such as AuiDataGrid) comes in pages: follow "pagination".',
+    inputSchema: { type: 'object', additionalProperties: false, required: ['name'], properties: { name: NAME, declaration: { type: 'string', minLength: 1, maxLength: 128, description: 'Only this declaration (class name) of the entry.' }, page: PAGE } },
     outputSchema: OBJECT_OUT(['entry', 'import']),
     run: (args) => {
       const name = requiredString(args, 'name');
@@ -291,9 +327,19 @@ export function docTools(content: Content, index: SearchIndex): ToolDefinition[]
       const only = optionalString(args, 'declaration');
       const declarations = e.declarations.filter((d) => only === undefined || d.name === only);
       if (only !== undefined && declarations.length === 0) return unknown(`declaration of ${e.import}`, only, e.declarations.map((d) => stringOf(d.name)));
-      const parts: [string, JsonValue][] = [['examples', toJson(e.examples)], ...declarations.map((d): [string, JsonValue] => [stringOf(d.name), d])];
-      const { included, omitted } = fit(parts, RESULT_BUDGET - 600, tooLarge(e.docUrl));
-      return { entry: e.entry, import: e.import, component: e.component, title: e.title, summary: e.summary, docUrl: e.docUrl, parts: included, omitted };
+      const page = pageArg(args);
+      if (page !== undefined && only === undefined) throw new ToolInputError('page needs "declaration".');
+      const head = { entry: e.entry, import: e.import, component: e.component, title: e.title, summary: e.summary, docUrl: e.docUrl };
+      const single = only !== undefined ? declarations[0] : undefined;
+      if (single !== undefined && (page !== undefined || size(single) > RESULT_BUDGET - 800)) {
+        const paged = pagedPart(stringOf(single.name), single, page ?? 1, RESULT_BUDGET - 800);
+        return { ...head, parts: paged.included, omitted: ['examples'], pagination: paged.pagination };
+      }
+      const decls = declarations.map((d): [string, JsonValue] => [stringOf(d.name), d]);
+      const examples: [string, JsonValue] = ['examples', toJson(e.examples)];
+      const parts: [string, JsonValue][] = only !== undefined ? [...decls, examples] : [examples, ...decls];
+      const { included, omitted } = fit(parts, RESULT_BUDGET - 600, (key) => ({ truncated: true, message: `The "${key}" part is too large for one answer: ask for it with declaration: "${key}" and it comes in pages.`, docUrl: e.docUrl }));
+      return { ...head, parts: included, omitted };
     },
   };
 

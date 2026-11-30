@@ -29,6 +29,7 @@ import {
   validators,
   type Direction,
   type PlainDate,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, matchesHotkey, observeResize, trackPointerDrag, type DragMove, type PointerDrag } from '@absoluteui/utilities';
@@ -293,6 +294,7 @@ export class Gantt {
   #syncing = false;
 
   static create(host: HTMLElement, options: GanttOptions): Gantt {
+    assertFactoryArguments('Gantt', 'host', host, options, true);
     return new Gantt(host, options);
   }
 

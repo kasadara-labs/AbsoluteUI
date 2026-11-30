@@ -5,7 +5,7 @@
  * browsers. Typed text is kept while editing and reformatted on commit. A hidden
  * input carries the canonical value (`1234.5`) for native form submission.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, createId, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, createId, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
 import { checkNumber, decimalPlaces, resolveValidity, runValidator, VALID, type FieldValidity } from '../internal/validation.js';
@@ -113,6 +113,7 @@ export class NumberInput implements FormControl {
 
   /** Render a number input into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: NumberInputOptions): NumberInput {
+    assertFactoryArguments('NumberInput', 'host', host, options, true);
     return new NumberInput(host, options);
   }
 

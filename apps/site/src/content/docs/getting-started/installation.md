@@ -36,6 +36,8 @@ import '@absoluteui/components/text-input/style.css';
 - `absolute-default.css` contains every built-in theme (default, dark, high contrast) and the density variants, selected by attributes on the root element.
 - Composite components list every stylesheet they need at the top of their page. Date Picker, for example, also needs the Date Input and Calendar stylesheets.
 - All AbsoluteUI rules live in the `aui.base`, `aui.components`, and `aui.theme` cascade layers, so your own unlayered styles always win without `!important`.
+- These imports need a bundler that handles CSS (Vite, esbuild, or webpack with a CSS loader). In Angular projects, list the stylesheets under `styles` in `angular.json` instead (see [Angular: getting started](/docs/angular/guides/getting-started/)).
+- Each stylesheet entry point ships a type declaration, so the imports type-check under strict TypeScript, including `noUncheckedSideEffectImports` (on by default since TypeScript 6), without a `declare module '*.css'`. Version 0.13.2 and earlier lack it: there, add `declare module '*.css';` to a `.d.ts` file in your project.
 
 ### Fonts
 

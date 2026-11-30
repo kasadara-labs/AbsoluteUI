@@ -5,7 +5,7 @@
  * visually hidden, localized tone prefix ("Error:"). Static by default; opt in
  * to a live role (`status` or `alert`) for messages inserted or updated after load.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { applyVisuallyHidden } from '@absoluteui/utilities';
 import { Button, type ButtonVariant } from '../button/button.js';
@@ -102,6 +102,7 @@ export class Alert {
 
   /** Render an alert into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: AlertOptions): Alert {
+    assertFactoryArguments('Alert', 'host', host, options, true);
     return new Alert(host, options);
   }
 

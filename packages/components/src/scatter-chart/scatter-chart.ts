@@ -7,7 +7,7 @@
  * a generated summary, and a data table fallback are built in. Series differ by
  * color and marker shape, never by color alone (WCAG 1.4.1). No animation.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawBaseline, drawValueAxis, fontSize, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase, type ChartSeriesToggleDetail } from '../internal/chart/base.js';
 import { assertValueAxis, assertZoomRange, drawLinearXAxis, invert, plotRect, plotVertical, valueAxisWidth, valueTicks, type ValueAxisInput } from '../internal/chart/cartesian.js';
@@ -161,6 +161,7 @@ export class ScatterChart extends FrameChart<ScatterChartOptions, Model> {
 
   /** Render a scatter (or bubble) chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: ScatterChartOptions): ScatterChart {
+    assertFactoryArguments('ScatterChart', 'host', host, options, true);
     return new ScatterChart(host, options);
   }
 

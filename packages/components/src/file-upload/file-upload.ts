@@ -6,7 +6,7 @@
  * not added and the reason is shown and announced. It is a `FormControl`; it never
  * reads file contents and never performs network requests.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce } from '@absoluteui/utilities';
 import { EXTENSION_RE, fileKey, formatFileSize, matchesExtension, matchesMimeType, MIME_RE } from '../internal/files.js';
@@ -176,6 +176,7 @@ export class FileUpload implements FormControl {
 
   /** Render a file upload field into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: FileUploadOptions): FileUpload {
+    assertFactoryArguments('FileUpload', 'host', host, options, true);
     return new FileUpload(host, options);
   }
 

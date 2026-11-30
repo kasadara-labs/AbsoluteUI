@@ -5,7 +5,7 @@
  * (aria-busy on the region) plus a visually hidden status such as a Spinner.
  * Sizes are strictly validated CSS lengths written through the CSSOM (CSP-safe).
  */
-import { configurationError, defineComponentConfig, DisposableGroup, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, validators, assertFactoryArguments } from '@absoluteui/core';
 
 export type SkeletonShape = 'text' | 'rect' | 'circle';
 export type SkeletonAnimation = 'pulse' | 'none';
@@ -53,6 +53,7 @@ export class Skeleton {
 
   /** Render placeholders into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: SkeletonOptions = {}): Skeleton {
+    assertFactoryArguments('Skeleton', 'host', host, options, true);
     return new Skeleton(host, options);
   }
 

@@ -4,7 +4,7 @@
  * region, such as "Show more details" or an advanced-settings section. Accordion is
  * for several related sections; this component is for one.
  */
-import { configurationError, createId, defineComponentConfig, emit, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, emit, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 
 export type CollapsibleVariant = 'plain' | 'bordered';
@@ -66,6 +66,7 @@ export class Collapsible {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: CollapsibleOptions): Collapsible {
+    assertFactoryArguments('Collapsible', 'host', host, options, true);
     return new Collapsible(host, options);
   }
 

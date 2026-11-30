@@ -4,7 +4,7 @@
   "factory": { "name": "Alert.create", "signature": "Alert.create(host: HTMLElement, options: AlertOptions): Alert" },
   "configKey": "alert",
   "options": [
-    { "name": "message", "type": "string | Node", "required": true, "globallyConfigurable": false, "description": "Message; strings render as text." },
+    { "name": "message", "type": "string | Node", "required": true, "globallyConfigurable": false, "description": "Message; strings render as text. Required and non-empty (an empty message throws). In Angular, the message input is optional only because projected content can supply the message instead." },
     { "name": "tone", "type": "'info' | 'success' | 'warning' | 'error'", "default": "info", "required": false, "globallyConfigurable": false, "description": "Tone: icon, colors, and hidden tone prefix." },
     { "name": "title", "type": "string", "required": false, "globallyConfigurable": false, "description": "Optional title (text)." },
     { "name": "live", "type": "'off' | 'polite' | 'assertive'", "default": "off", "required": false, "globallyConfigurable": false, "description": "off: static; polite: role=status; assertive: role=alert. Announces content inserted or changed after load." },

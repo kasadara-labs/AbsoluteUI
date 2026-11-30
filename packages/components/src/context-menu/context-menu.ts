@@ -6,7 +6,7 @@
  * Shift+right-click is left to the browser. Popups are appended to the target's
  * enclosing modal <dialog> (or <body>), so they are never inert.
  */
-import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { createFocusRestore, isFocusable, type FocusRestore, type VirtualAnchor } from '@absoluteui/utilities';
 import { assertMenuItems, MenuEngine, type MenuIcons, type MenuItem, type MenuRenderItem, type MenuSelectDetail } from '../menu/engine.js';
 
@@ -71,6 +71,7 @@ export class ContextMenu {
 
   /** Attach a context menu to `target` (an element that contains the right-clickable content). */
   static create(target: HTMLElement, options: ContextMenuOptions): ContextMenu {
+    assertFactoryArguments('ContextMenu', 'target', target, options, true);
     return new ContextMenu(target, options);
   }
 

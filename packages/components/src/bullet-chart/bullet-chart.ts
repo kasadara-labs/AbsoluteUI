@@ -6,7 +6,7 @@
  * accessible label, so meaning never depends on shading. Rows are keyboard-reachable
  * with Up/Down. The data table lists value, target, and range per measure.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawValueAxis, fontSize, textWidth, truncateText, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase } from '../internal/chart/base.js';
 import { assertValueAxis, valueTicks, type ValueAxisInput } from '../internal/chart/cartesian.js';
@@ -90,6 +90,7 @@ export class BulletChart extends FrameChart<BulletChartOptions, Model> {
 
   /** Render a bullet chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: BulletChartOptions): BulletChart {
+    assertFactoryArguments('BulletChart', 'host', host, options, true);
     return new BulletChart(host, options);
   }
 

@@ -146,44 +146,102 @@ function hint(input: string, known: readonly string[]): string {
   return near.length > 0 ? ` Did you mean ${near.map((n) => `'${n}'`).join(' or ')}?` : '';
 }
 
+/** Top-level comma-separated parts of a parameter or argument list (brackets and generics nest). */
+function topLevel(list: string, generics = false): { readonly text: string; readonly offset: number }[] {
+  const out: { text: string; offset: number }[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let k = 0; k <= list.length; k++) {
+    const ch = list[k];
+    if (ch === '(' || ch === '{' || ch === '[' || (generics && ch === '<')) depth++;
+    else if (ch === ')' || ch === '}' || ch === ']' || (generics && ch === '>' && list[k - 1] !== '=')) depth--;
+    else if ((ch === ',' && depth === 0) || ch === undefined) {
+      const text = list.slice(start, k);
+      if (text.trim() !== '') out.push({ text, offset: start });
+      start = k + 1;
+    }
+  }
+  return out;
+}
+
+interface FactorySpec {
+  readonly method: string;
+  readonly params: readonly string[];
+  /** Index of the options parameter, or -1. */
+  readonly optionsIndex: number;
+  /** Extra keys an intersection adds to the options type, such as Button.create's text and type. */
+  readonly extraKeys: readonly string[];
+}
+
+/**
+ * The create/enhance/apply signatures of a component class from its documented factory signature
+ * (GitHub issue #11), so the options object is looked for at its real position.
+ */
+function factorySpecs(signature: string, className: string): FactorySpec[] {
+  const specs: FactorySpec[] = [];
+  const pattern = /(?:^|;\s*)(?:([A-Z][\w$]*)\.)?(create|enhance|apply)\s*(?:<[^(]{0,200}>)?\s*\(/g;
+  let first = true;
+  for (let m = pattern.exec(signature); m !== null; m = pattern.exec(signature)) {
+    const owner = m[1] ?? (first ? className : '');
+    first = false;
+    if (owner !== className) continue;
+    const open = m.index + m[0].length - 1;
+    let depth = 0;
+    let close = -1;
+    for (let k = open; k < signature.length; k++) {
+      if (signature[k] === '(') depth++;
+      else if (signature[k] === ')' && --depth === 0) {
+        close = k;
+        break;
+      }
+    }
+    if (close === -1) continue;
+    const params = topLevel(signature.slice(open + 1, close), true).map((p) => p.text.trim());
+    const optionsIndex = params.findIndex((p) => /^options\??\s*:/.test(p));
+    const options = optionsIndex === -1 ? '' : (params[optionsIndex] ?? '');
+    const extraKeys = [...options.matchAll(/&\s*\{([^}]*)\}/g)].flatMap((x) => [...(x[1] ?? '').matchAll(/([A-Za-z_$][\w$]*)\??\s*:/g)].map((k) => k[1] ?? ''));
+    specs.push({ method: m[2] ?? '', params: params.map((p) => (/^([A-Za-z_$][\w$]*\??)/.exec(p)?.[1] ?? p)), optionsIndex, extraKeys });
+  }
+  return specs;
+}
+
 function checkFactories(ctx: Context, code: string, used: readonly ComponentEntry[]): void {
   for (const c of used) {
     const className = c.api.factory.signature.split('.')[0] ?? '';
-    if (!className) continue;
+    if (!/^[A-Z][\w$]*$/.test(className)) continue;
     const optionNames = c.api.options.map((o) => o.name);
     const memberNames = [...(c.api.methods ?? []), ...(c.api.properties ?? [])].map((m) => m.name);
+    const specs = factorySpecs(c.api.factory.signature, className);
     const instances: string[] = [];
     // className comes from the metadata (an identifier), never from input; every part is bounded.
-    const call = new RegExp(`(?:\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=;]{0,200})?=\\s*)?\\b${className}\\.create\\s*\\(`, 'g');
+    const call = new RegExp(`(?:\\b(?:const|let|var)\\s+([A-Za-z_$][\\w$]*)\\s*(?::[^=;]{0,200})?=\\s*)?\\b${className}\\.(create|enhance|apply)\\s*\\(`, 'g');
     for (let m = call.exec(code); m !== null; m = call.exec(code)) {
       if (m[1]) instances.push(m[1]);
+      const spec = specs.find((s) => s.method === m[2]);
+      if (!spec || spec.optionsIndex === -1) continue;
       const open = m.index + m[0].length - 1;
       const close = matching(code, open);
       if (close === -1) continue;
-      const args = code.slice(open + 1, close);
-      // Second argument: the first top-level comma, then an object literal.
-      let depth = 0;
-      let comma = -1;
-      for (let k = 0; k < args.length; k++) {
-        const ch = args[k];
-        if (ch === '(' || ch === '{' || ch === '[') depth++;
-        else if (ch === ')' || ch === '}' || ch === ']') depth--;
-        else if (ch === ',' && depth === 0) {
-          comma = k;
-          break;
-        }
+      const args = topLevel(code.slice(open + 1, close));
+      const objectAt = args.findIndex((a) => a.text.trimStart().startsWith('{'));
+      const signature = `${className}.${spec.method}(${spec.params.join(', ')})`;
+      if (objectAt !== -1 && objectAt !== spec.optionsIndex) {
+        const offset = open + 1 + (args[objectAt]?.offset ?? 0);
+        report(ctx, offset, 'error', 'argument-order', `${signature} takes the options object as argument ${String(spec.optionsIndex + 1)}, not ${String(objectAt + 1)}.`, { docUri: `absoluteui://component/${c.name}`, fix: `Call ${signature}.` });
+        continue;
       }
-      if (comma === -1) continue;
-      const brace = args.slice(comma + 1).search(/\S/);
-      const braceAt = open + 1 + comma + 1 + brace;
+      const arg = args[spec.optionsIndex];
+      if (!arg) continue;
+      const braceAt = open + 1 + arg.offset + (arg.text.length - arg.text.trimStart().length);
       if (code[braceAt] !== '{') continue;
       const end = matching(code, braceAt);
       if (end === -1) continue;
+      const allowed = [...optionNames, ...spec.extraKeys];
       const { names, spread } = objectKeys(code, braceAt, end);
       for (const key of names) {
-        if (optionNames.includes(key.name)) continue;
+        if (allowed.includes(key.name)) continue;
         const chart = key.name === 'style' && optionNames.includes('theme');
-        report(ctx, key.offset, 'error', 'unknown-option', chart ? `${className} has no 'style' option: chart look and feel is the 'theme' option.` : `${className} has no option '${key.name}'.${hint(key.name, optionNames)}`, { docUri: `absoluteui://component/${c.name}`, ...(chart ? { fix: "Rename 'style' to 'theme'." } : {}) });
+        report(ctx, key.offset, 'error', 'unknown-option', chart ? `${className} has no 'style' option: chart look and feel is the 'theme' option.` : `${className} has no option '${key.name}'.${hint(key.name, allowed)}`, { docUri: `absoluteui://component/${c.name}`, ...(chart ? { fix: "Rename 'style' to 'theme'." } : {}) });
       }
       if (!spread) {
         for (const o of c.api.options.filter((x) => x.required === true)) {
@@ -240,38 +298,146 @@ function checkStyles(ctx: Context, list: readonly ImportStatement[], used: reado
   if (used.length > 0 && !specs.has('@absoluteui/theme/absolute-default.css')) report(ctx, 0, 'info', 'theme', 'Load the theme once in the application entry.', { fix: "import '@absoluteui/theme/absolute-default.css';" });
 }
 
-function checkAngularTemplates(ctx: Context, cat: Catalog, source: string, strings: ReturnType<typeof mask>['strings']): void {
+interface TemplateAttribute {
+  /** Binding syntax: '', '[', '(', '[(', '*', '#', or '@' (control flow, ignored). */
+  readonly kind: string;
+  readonly name: string;
+  /** Offset of the name in the template text. */
+  readonly offset: number;
+}
+
+interface TemplateTag {
+  readonly name: string;
+  /** Offset of the tag name in the template text. */
+  readonly offset: number;
+  readonly attributes: readonly TemplateAttribute[];
+}
+
+/**
+ * Start tags of an Angular template with their attribute names (GitHub issue #4). Attribute values are
+ * skipped as a whole, quoted or not, so words inside them are never read as attribute names; a '>' inside
+ * a quoted value does not end the tag. Linear time.
+ */
+export function templateTags(text: string): TemplateTag[] {
+  const tags: TemplateTag[] = [];
+  const n = text.length;
+  const space = (ch: string | undefined): boolean => ch === ' ' || ch === '\n' || ch === '\t' || ch === '\r' || ch === '\f';
+  let i = 0;
+  while (i < n) {
+    const lt = text.indexOf('<', i);
+    if (lt === -1) break;
+    i = lt + 1;
+    if (text.startsWith('!--', i)) {
+      const end = text.indexOf('-->', i + 3);
+      i = end === -1 ? n : end + 3;
+      continue;
+    }
+    const nameMatch = /^[A-Za-z][\w-]*/.exec(text.slice(i, i + 80));
+    if (!nameMatch) continue;
+    const tagName = nameMatch[0].toLowerCase();
+    const tagOffset = i;
+    i += nameMatch[0].length;
+    const attributes: TemplateAttribute[] = [];
+    while (i < n) {
+      while (i < n && space(text[i])) i++;
+      const ch = text[i];
+      if (ch === undefined || ch === '>') {
+        i++;
+        break;
+      }
+      if (ch === '/' && text[i + 1] === '>') {
+        i += 2;
+        break;
+      }
+      if (ch === '<') break;
+      const start = i;
+      while (i < n && !space(text[i]) && text[i] !== '=' && text[i] !== '>' && !(text[i] === '/' && text[i + 1] === '>')) i++;
+      const raw = text.slice(start, i);
+      if (raw === '') {
+        i++;
+        continue;
+      }
+      while (i < n && space(text[i])) i++;
+      if (text[i] === '=') {
+        i++;
+        while (i < n && space(text[i])) i++;
+        const quote = text[i];
+        if (quote === '"' || quote === "'") {
+          const close = text.indexOf(quote, i + 1);
+          i = close === -1 ? n : close + 1;
+        } else {
+          while (i < n && !space(text[i]) && text[i] !== '>') i++;
+        }
+      }
+      const parsed = /^(\[\(|\[|\(|\*|#|@)?([A-Za-z][\w.:-]*)(\)\]|\]|\))?$/.exec(raw);
+      if (parsed) attributes.push({ kind: parsed[1] ?? '', name: parsed[2] ?? '', offset: start + (parsed[1]?.length ?? 0) });
+    }
+    tags.push({ name: tagName, offset: tagOffset, attributes });
+  }
+  return tags;
+}
+
+interface AttributeDirective {
+  readonly entry: AngularEntry;
+  /** The tag the selector requires, or '' for any element. */
+  readonly tag: string;
+}
+
+/** Attribute selectors such as button[auiButton] or [auiTooltip], by attribute name. */
+function attributeDirectives(cat: Catalog): Map<string, AttributeDirective[]> {
+  const out = new Map<string, AttributeDirective[]>();
+  for (const e of cat.angular.values()) {
+    for (const d of e.declarations) {
+      if (typeof d.selector !== 'string') continue;
+      for (const part of d.selector.split(',')) {
+        const m = /^\s*([a-z][\w-]*)?((?:\[[A-Za-z][\w-]*\])+)\s*$/.exec(part);
+        if (!m) continue;
+        for (const attr of (m[2] ?? '').slice(1, -1).split('][')) {
+          const list = out.get(attr) ?? [];
+          list.push({ entry: e, tag: m[1] ?? '' });
+          out.set(attr, list);
+        }
+      }
+    }
+  }
+  return out;
+}
+
+function checkAngularTemplates(ctx: Context, cat: Catalog, source: string, strings: ReturnType<typeof mask>['strings'], used: Set<string>): void {
   const bySelector = new Map<string, { entry: AngularEntry; declaration: JsonObject }>();
   for (const e of cat.angular.values()) for (const d of e.declarations) if (typeof d.selector === 'string' && /^aui-[a-z-]+$/.test(d.selector)) bySelector.set(d.selector, { entry: e, declaration: d });
+  const directives = attributeDirectives(cat);
   const templates = strings.filter((s) => s.quote === '`');
   for (const t of templates) {
     const text = source.slice(t.start, t.end);
-    const tag = /<(aui-[a-z0-9-]+)([^>]*)>/g;
-    for (let m = tag.exec(text); m !== null; m = tag.exec(text)) {
-      const selector = m[1] ?? '';
-      const at = t.start + m.index + 1;
+    for (const tag of templateTags(text)) {
+      // Attribute directives (GitHub issue #9): button[auiButton], [auiTooltip], form[auiForm], ...
+      for (const a of tag.attributes) {
+        if (a.kind === '(' || a.kind === '*' || a.kind === '#' || a.kind === '@') continue;
+        for (const dir of directives.get(a.name) ?? []) if ((dir.tag === '' || dir.tag === tag.name) && dir.entry.component) used.add(dir.entry.component);
+      }
+      if (!tag.name.startsWith('aui-')) continue;
+      const selector = tag.name;
+      const at = t.start + tag.offset;
       const found = bySelector.get(selector);
       if (!found) {
         if (ctx.content.excluded.includes(selector.slice(4))) report(ctx, at, 'error', 'unknown-selector', `<${selector}> is not part of AbsoluteUI (removed or on hold).`);
         else report(ctx, at, 'error', 'unknown-selector', `<${selector}> is not an AbsoluteUI Angular selector.${hint(selector, [...bySelector.keys()])}`);
         continue;
       }
+      if (found.entry.component) used.add(found.entry.component);
       const d = found.declaration;
       const names = (key: string): string[] => (Array.isArray(d[key]) ? (d[key] as readonly JsonObject[]).map((x) => stringOf(x.name)) : []);
       const inputs = [...names('inputs'), ...names('models')];
       const outputs = [...names('outputs'), ...(Array.isArray(d.models) ? (d.models as readonly JsonObject[]).map((x) => stringOf(x.change)) : [])];
-      const attributes = m[2] ?? '';
-      const attr = /(\[\(|\[|\(|\*|#)?([A-Za-z][\w.-]*)(\)\]|\]|\))?(?=\s*=|\s|$|\/)/g;
-      for (let a = attr.exec(attributes); a !== null; a = attr.exec(attributes)) {
-        const kind = a[1] ?? '';
-        const raw = a[2] ?? '';
-        const name = raw.split('.')[0] ?? raw;
-        if (kind === '*' || kind === '#' || name.startsWith('aria-') || name.startsWith('data-') || name.startsWith('attr') || name.startsWith('class') || name.startsWith('style') || ANGULAR_GENERIC_ATTRIBUTES.has(name.toLowerCase())) continue;
-        const offset = t.start + m.index + 1 + selector.length + a.index + kind.length;
-        if (kind === '(') {
+      for (const a of tag.attributes) {
+        const name = a.name.split('.')[0] ?? a.name;
+        if (a.kind === '*' || a.kind === '#' || a.kind === '@' || name.startsWith('aria-') || name.startsWith('data-') || name.startsWith('attr') || name.startsWith('class') || name.startsWith('style') || ANGULAR_GENERIC_ATTRIBUTES.has(name.toLowerCase()) || directives.has(name)) continue;
+        const offset = t.start + a.offset;
+        if (a.kind === '(') {
           if (!outputs.includes(name)) report(ctx, offset, 'error', 'unknown-output', `<${selector}> has no output '${name}'.${hint(name, outputs)}`, { docUri: `absoluteui://angular/${found.entry.entry}` });
         } else if (!inputs.includes(name)) {
-          report(ctx, offset, kind === '' ? 'warning' : 'error', 'unknown-input', `<${selector}> has no input '${name}'.${hint(name, inputs)}`, { docUri: `absoluteui://angular/${found.entry.entry}` });
+          report(ctx, offset, a.kind === '' ? 'warning' : 'error', 'unknown-input', `<${selector}> has no input '${name}'.${hint(name, inputs)}`, { docUri: `absoluteui://angular/${found.entry.entry}` });
         }
       }
     }
@@ -294,10 +460,18 @@ export function validateUsage(content: Content, source: string, framework: 'ts' 
   if (framework === 'ts') {
     checkFactories(ctx, masked.code, used);
     checkStyles(ctx, list, used);
-  } else {
-    checkAngularTemplates(ctx, cat, source, masked.strings);
+  }
+  const names = new Set(used.map((c) => c.name));
+  if (framework === 'angular') {
+    // Angular entry points and template selectors and directives name the components too (GitHub issue #9).
+    for (const imp of list) {
+      if (!imp.specifier.startsWith('@absoluteui/angular/')) continue;
+      const component = cat.angular.get(imp.specifier.slice('@absoluteui/angular/'.length))?.component;
+      if (component) names.add(component);
+    }
+    checkAngularTemplates(ctx, cat, source, masked.strings, names);
   }
   const order: Record<Severity, number> = { error: 0, warning: 1, info: 2 };
   const diagnostics = [...ctx.diagnostics].sort((a, b) => order[a.severity] - order[b.severity] || a.line - b.line || a.column - b.column);
-  return { diagnostics, componentsUsed: used.map((c) => c.name) };
+  return { diagnostics, componentsUsed: [...names] };
 }

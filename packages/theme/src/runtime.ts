@@ -12,7 +12,11 @@ export const builtInThemeNames = ['absolute-default', 'absolute-dark', 'absolute
 
 const custom = new Map<string, { theme: ThemeDefinition; sheet: CSSStyleSheet | null }>();
 
-/** Register a custom theme (validated, section 10.7). Returns the normalized definition. */
+/**
+ * Register a custom theme (validated, section 10.7). Returns the normalized definition. `tokens` must be
+ * complete (every name in `requiredTokenNames`): spread a built-in theme and override, or derive a family
+ * with `deriveFamily` from `@absoluteui/theme/designer`. Throws THEME_INVALID otherwise.
+ */
 export function registerTheme(input: unknown): ThemeDefinition {
   const theme = validateTheme(input);
   if ((builtInThemeNames as readonly string[]).includes(theme.name)) {
@@ -24,6 +28,15 @@ export function registerTheme(input: unknown): ThemeDefinition {
 
 export function getTheme(name: string): ThemeDefinition | undefined {
   return (themes as Record<string, ThemeDefinition | undefined>)[name] ?? custom.get(name)?.theme;
+}
+
+/**
+ * Whether `applyTheme` accepts `name`: a built-in theme or one registered with `registerTheme` (GitHub issue #12).
+ * `configureAbsoluteUI` cannot check theme names, because themes may register after configuration; the
+ * theme runtime checks them when it applies one (THEME_UNKNOWN). Check a name from user input first with this.
+ */
+export function hasTheme(name: string): boolean {
+  return (builtInThemeNames as readonly string[]).includes(name) || custom.has(name);
 }
 
 function ensureSheet(doc: Document, name: string): void {

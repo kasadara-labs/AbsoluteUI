@@ -7,7 +7,7 @@
  * an `aui-step-missing` event. The panel and the dimmed overlay are Popover API elements in
  * the top layer; positions are set through the CSSOM (no inline style attributes).
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, validators, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { addAriaReference, autoPosition, createFocusRestore, createFocusTrap, registerOverlayLayer, removeAriaReference, shouldAnimate, type FocusRestore, type FocusTrap, type Placement } from '@absoluteui/utilities';
 import { Button } from '../button/button.js';
 
@@ -150,6 +150,7 @@ export class Tour {
 
   /** Render into `host` (its children are replaced by the closed overlay and panel). */
   static create(host: HTMLElement, options: TourOptions): Tour {
+    assertFactoryArguments('Tour', 'host', host, options, true);
     return new Tour(host, options);
   }
 

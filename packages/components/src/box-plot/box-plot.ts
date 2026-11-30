@@ -6,7 +6,7 @@
  * side by side. Each box is one focusable mark whose name reads the five-number
  * summary; the data table lists every statistic and the outliers.
  */
-import { defineComponentConfig, getMessage, registerMessages, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, getMessage, registerMessages, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawBaseline, drawCategoryLabels, drawValueAxis, fontSize, type PlotRect } from '../internal/chart/axis.js';
 import { FrameChart, type ChartModelBase, type ChartSeriesToggleDetail } from '../internal/chart/base.js';
 import { assertValueAxis, plotRect, plotVertical, valueAxisWidth, valueTicks, type ValueAxisInput } from '../internal/chart/cartesian.js';
@@ -166,6 +166,7 @@ export class BoxPlot extends FrameChart<BoxPlotOptions, Model> {
 
   /** Render a box plot into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: BoxPlotOptions): BoxPlot {
+    assertFactoryArguments('BoxPlot', 'host', host, options, true);
     return new BoxPlot(host, options);
   }
 

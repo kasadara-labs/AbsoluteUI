@@ -12,7 +12,7 @@
  * Markdown typing shortcuts, a plain-text mode, and the form-control contract
  * (label, help text, required/min/max length, counter, validation).
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, sanitizeHtml, validators, type Direction } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, getMessage, registerMessages, sanitizeHtml, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, createRovingTabindex, matchesHotkey } from '@absoluteui/utilities';
 import { isSafeHref } from '../internal/href.js';
@@ -261,6 +261,7 @@ export class RichTextEditor implements FormControl {
 
   /** Render an editor into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: RichTextEditorOptions): RichTextEditor {
+    assertFactoryArguments('RichTextEditor', 'host', host, options, true);
     return new RichTextEditor(host, options);
   }
 

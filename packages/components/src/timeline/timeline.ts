@@ -27,6 +27,7 @@ import {
   validators,
   type Instant,
   type PlainDate,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { daysBetween, formatRelative, formatRelativeDate, isPlainDate } from '@absoluteui/helpers/date';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
@@ -241,6 +242,7 @@ export class Timeline {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: TimelineOptions): Timeline {
+    assertFactoryArguments('Timeline', 'host', host, options, true);
     return new Timeline(host, options);
   }
 

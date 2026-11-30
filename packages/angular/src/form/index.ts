@@ -22,7 +22,7 @@ export class AuiForm extends ComponentBridge<Form, FormOptions> {
   readonly submitMode: InputSignal<FormOptions['submitMode'] | undefined> = input<FormOptions['submitMode']>();
   readonly asyncTimeoutMs: InputSignal<FormOptions['asyncTimeoutMs'] | undefined> = input<FormOptions['asyncTimeoutMs']>();
   readonly locale: InputSignal<FormOptions['locale'] | undefined> = input<FormOptions['locale']>();
-  /** Valid submission: values and the abort signal of the submit. */
+  /** Valid submission: `{ values }` (FormSubmitDetail), the validated form values. It carries no abort signal. */
   readonly submitted: OutputEmitterRef<FormSubmitDetail> = output<FormSubmitDetail>();
   /** Submission blocked by errors (the summary and focus are already handled). */
   readonly invalidSubmit: OutputEmitterRef<FormInvalidDetail> = output<FormInvalidDetail>();

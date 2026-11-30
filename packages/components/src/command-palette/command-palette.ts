@@ -9,7 +9,7 @@
  * Built on the native modal <dialog> with the shared focus-restore, scroll-lock, and overlay
  * stack (the same focus management as Dialog); shortcuts are shown with Kbd.
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, type Density, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, formatNumber, getMessage, registerMessages, validators, type Density, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { createFocusRestore, lockScroll, matchesHotkey, observeResize, registerOverlayLayer, trackPointerFocus, type FocusRestore } from '@absoluteui/utilities';
 import { EmptyState } from '../empty-state/empty-state.js';
@@ -184,6 +184,7 @@ export class CommandPalette {
 
   /** Render into `host` (its children are replaced by the closed dialog). */
   static create(host: HTMLElement, options: CommandPaletteOptions): CommandPalette {
+    assertFactoryArguments('CommandPalette', 'host', host, options, true);
     return new CommandPalette(host, options);
   }
 

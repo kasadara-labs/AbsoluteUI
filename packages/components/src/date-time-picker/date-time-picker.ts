@@ -29,6 +29,7 @@ import {
   type PlainDate,
   type PlainDateTime,
   type PlainTime,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { autoPosition, createTypeahead, getNextIndex, isPrintableKey, openPopover, type PopoverHandle } from '@absoluteui/utilities';
@@ -162,6 +163,7 @@ export class DateTimePicker implements FormControl {
 
   /** Render a date-time picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: DateTimePickerOptions): DateTimePicker {
+    assertFactoryArguments('DateTimePicker', 'host', host, options, true);
     return new DateTimePicker(host, options);
   }
 

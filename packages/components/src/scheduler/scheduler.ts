@@ -50,6 +50,7 @@ import {
   type PlainDate,
   type PlainDateTime,
   releaseNodes,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, matchesHotkey, observeResize, trackPointerDrag, type PointerDrag } from '@absoluteui/utilities';
@@ -361,6 +362,7 @@ export class Scheduler {
   #focusInPeriod = false;
 
   static create(host: HTMLElement, options: SchedulerOptions): Scheduler {
+    assertFactoryArguments('Scheduler', 'host', host, options, true);
     return new Scheduler(host, options);
   }
 

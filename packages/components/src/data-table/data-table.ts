@@ -36,6 +36,7 @@ import {
   type Density,
   type Direction,
   type Disposer,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { aggregateAll, groupItems, type DataTableGroup, type DataTableGroupToggleDetail, type GroupedEntry } from './grouping.js';
@@ -317,6 +318,7 @@ export class DataTable<Row> {
 
   /** Render a data table into an empty host element (the host's children are replaced). */
   static create<Row>(host: HTMLElement, options: DataTableOptions<Row>): DataTable<Row> {
+    assertFactoryArguments('DataTable', 'host', host, options, true);
     return new DataTable(host, options);
   }
 

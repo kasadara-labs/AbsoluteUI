@@ -4,7 +4,7 @@
  * selection (at most one pressed) or multiple. One button is in the tab sequence;
  * arrow keys move between buttons (roving tabindex), Enter or Space toggles.
  */
-import { configurationError, defineComponentConfig, emit, getCommonConfig, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, emit, getCommonConfig, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { createRovingTabindex, type RovingTabindex } from '@absoluteui/utilities';
 import { Button, type ButtonChangeDetail, type ButtonSize } from '../button/button.js';
@@ -72,6 +72,7 @@ export class ToggleGroup {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: ToggleGroupOptions): ToggleGroup {
+    assertFactoryArguments('ToggleGroup', 'host', host, options, true);
     return new ToggleGroup(host, options);
   }
 

@@ -17,6 +17,7 @@ import {
   registerMessages,
   validators,
   type Disposer,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { autoPosition, focusElement, focusFirst, openPopover, shouldAnimate, type Placement, type PopoverHandle } from '@absoluteui/utilities';
@@ -98,6 +99,7 @@ export class Popover {
   readonly #group = new DisposableGroup();
 
   static create(trigger: HTMLElement, options: PopoverOptions): Popover {
+    assertFactoryArguments('Popover', 'trigger', trigger, options, true);
     return new Popover(trigger, options);
   }
 

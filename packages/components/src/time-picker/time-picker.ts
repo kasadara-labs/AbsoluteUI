@@ -19,6 +19,7 @@ import {
   validators,
   type Disposer,
   type PlainTime,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { autoPosition, createTypeahead, getNextIndex, isPrintableKey, openPopover, type PopoverHandle } from '@absoluteui/utilities';
@@ -196,6 +197,7 @@ export class TimePicker implements FormControl {
 
   /** Render a time picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: TimePickerOptions): TimePicker {
+    assertFactoryArguments('TimePicker', 'host', host, options, true);
     return new TimePicker(host, options);
   }
 

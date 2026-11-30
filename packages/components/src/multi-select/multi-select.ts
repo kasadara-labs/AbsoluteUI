@@ -17,6 +17,7 @@ import {
   releaseNode,
   validators,
   type Disposer,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { announce, autoPosition, getNextIndex, openPopover, type PopoverHandle } from '@absoluteui/utilities';
@@ -179,6 +180,7 @@ export class MultiSelect implements FormControl {
 
   /** Render a multi select into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: MultiSelectOptions): MultiSelect {
+    assertFactoryArguments('MultiSelect', 'host', host, options, true);
     return new MultiSelect(host, options);
   }
 

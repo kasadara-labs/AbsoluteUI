@@ -7,7 +7,7 @@
  * at a time. The tooltip is never focusable; the trigger references it through
  * aria-describedby (or aria-labelledby for icon-only controls).
  */
-import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Disposer } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, DisposableGroup, emit, validators, type Disposer, assertFactoryArguments } from '@absoluteui/core';
 import { addAriaReference, autoPosition, openPopover, removeAriaReference, shouldAnimate, type Placement, type PopoverHandle } from '@absoluteui/utilities';
 
 export type TooltipRelation = 'description' | 'label';
@@ -76,6 +76,7 @@ export class Tooltip {
   readonly #group = new DisposableGroup();
 
   static create(trigger: HTMLElement, options: TooltipOptions): Tooltip {
+    assertFactoryArguments('Tooltip', 'trigger', trigger, options, true);
     return new Tooltip(trigger, options);
   }
 

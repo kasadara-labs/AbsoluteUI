@@ -6,7 +6,7 @@
  * label is announced politely when it appears. Rotation stops under reduced
  * motion (CSS).
  */
-import { configurationError, defineComponentConfig, DisposableGroup, getMessage, registerMessages, validators } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, DisposableGroup, getMessage, registerMessages, validators, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 
 export type SpinnerSize = 'sm' | 'md' | 'lg';
@@ -61,6 +61,7 @@ export class Spinner {
 
   /** Render a spinner into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: SpinnerOptions = {}): Spinner {
+    assertFactoryArguments('Spinner', 'host', host, options, true);
     return new Spinner(host, options);
   }
 

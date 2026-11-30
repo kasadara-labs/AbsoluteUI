@@ -19,6 +19,7 @@ import {
   getMessage,
   registerMessages,
   type Duration,
+  assertFactoryArguments,
 } from '@absoluteui/core';
 import type { IconRef } from '@absoluteui/icons';
 import { FieldChrome, FieldState, markTouched, observePointer, registerControl, setDescribedBy, setInvalid, validationTimingSpec, type FormControl, type ValidationTiming } from '../internal/field.js';
@@ -170,6 +171,7 @@ export class DurationPicker implements FormControl {
 
   /** Render a duration picker into an empty host element (the host's children are replaced). */
   static create(host: HTMLElement, options: DurationPickerOptions): DurationPicker {
+    assertFactoryArguments('DurationPicker', 'host', host, options, true);
     return new DurationPicker(host, options);
   }
 

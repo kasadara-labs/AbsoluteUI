@@ -4,7 +4,7 @@
  * aria-describedby and, for errors, sets aria-invalid on the target. AbsoluteUI
  * inputs render the same markup internally (`aui-validation-message`).
  */
-import { configurationError, createId, defineComponentConfig } from '@absoluteui/core';
+import { configurationError, createId, defineComponentConfig, assertFactoryArguments } from '@absoluteui/core';
 import { renderIcon, type IconRef } from '@absoluteui/icons';
 import { addAriaReference, removeAriaReference } from '@absoluteui/utilities';
 
@@ -49,6 +49,7 @@ export class ValidationMessage {
 
   /** Render into `host` (children are replaced). The host receives an id if it has none. */
   static create(host: HTMLElement, options: ValidationMessageOptions = {}): ValidationMessage {
+    assertFactoryArguments('ValidationMessage', 'host', host, options, true);
     return new ValidationMessage(host, options);
   }
 

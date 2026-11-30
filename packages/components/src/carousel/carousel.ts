@@ -6,7 +6,7 @@
  * autoplay by default; when autoplay is on, a pause button comes first, rotation
  * pauses on hover and focus, and it never starts for users who prefer reduced motion.
  */
-import { configurationError, defineComponentConfig, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, DisposableGroup } from '@absoluteui/core';
+import { configurationError, defineComponentConfig, emit, formatNumber, getCommonConfig, getMessage, registerMessages, validators, DisposableGroup, assertFactoryArguments } from '@absoluteui/core';
 import { Button } from '../button/button.js';
 
 export interface CarouselConfig {
@@ -95,6 +95,7 @@ export class Carousel {
 
   /** Render into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: CarouselOptions): Carousel {
+    assertFactoryArguments('Carousel', 'host', host, options, true);
     return new Carousel(host, options);
   }
 

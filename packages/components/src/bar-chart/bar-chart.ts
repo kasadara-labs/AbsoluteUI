@@ -9,7 +9,7 @@
  * pan over categories (`zoom`); horizontal bar charts do not zoom. Animation is opt-in
  * (`theme.animation`).
  */
-import { defineComponentConfig, DisposableGroup, emit, getMessage, validators, type Direction } from '@absoluteui/core';
+import { defineComponentConfig, DisposableGroup, emit, getMessage, validators, type Direction, assertFactoryArguments } from '@absoluteui/core';
 import { drawAxisTitle, drawBaseline, drawCategoryLabels, drawValueAxis, fontSize, textWidth, truncateText, type PlotRect } from '../internal/chart/axis.js';
 import { ChartFrame, type FrameMark, type HoverResult, type LegendItem, type TableData, type TooltipContent, type TooltipRow } from '../internal/chart/frame.js';
 import {
@@ -152,6 +152,7 @@ export class BarChart {
 
   /** Render a bar chart into `host` (the host's children are replaced). */
   static create(host: HTMLElement, options: BarChartOptions): BarChart {
+    assertFactoryArguments('BarChart', 'host', host, options, true);
     return new BarChart(host, options);
   }
 

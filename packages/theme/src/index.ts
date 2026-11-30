@@ -17,5 +17,5 @@ export type { WebFont, WebFontProvider } from './web-fonts.js';
 export { optionalTokens, optionalTokenNames, optionalTokenProblem, scrollbarTokenNames, chartOptionalTokenNames } from './optional-tokens.js';
 export type { OptionalTokenKind, OptionalTokenSpec } from './optional-tokens.js';
 export { validateTheme, isSafeTokenValue, tokensToDeclarations, themeToCssText, tokensToScss, tokensToJson } from './serialize.js';
-export { builtInThemeNames, registerTheme, getTheme, applyTheme, startThemeRuntime } from './runtime.js';
+export { builtInThemeNames, registerTheme, getTheme, hasTheme, applyTheme, startThemeRuntime } from './runtime.js';
 export type { ApplyThemeOptions } from './runtime.js';
